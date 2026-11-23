@@ -323,6 +323,10 @@
   "id": "PLTWXzaEj18VKqvU3112p89xy1_ENuqUSc",
   "tipo": "yt_playlist"
  },
+ "blaze|basic blaze": {
+  "fecha": "2026-11-23",
+  "tipo": "ninguno"
+ },
  "blind mr jones|stereo musicale": {
   "fecha": "2026-11-15",
   "fuente": "music-fuzzy",
@@ -823,6 +827,12 @@
   "id": "PL1PBfSEqTSeDu5I7Nn1jls42ta-dPzGu-",
   "tipo": "yt_playlist"
  },
+ "erasure|world be gone": {
+  "fecha": "2026-11-23",
+  "fuente": "busqueda",
+  "id": "PLPVv4IE5-2uRpT9FpLmzQj-I9JMJ-Bj-O",
+  "tipo": "yt_playlist"
+ },
  "erik urano|stalker": {
   "fecha": "2026-11-15",
   "fuente": "busqueda",
@@ -984,6 +994,12 @@
  "gameboyz|iberic n roll": {
   "fecha": "2026-11-16",
   "tipo": "ninguno"
+ },
+ "gameboyz|mucho danger": {
+  "fecha": "2026-11-23",
+  "fuente": "busqueda",
+  "id": "PLDxZHrwbOqrqQO12oBcCATBkzdwd8Qbnm",
+  "tipo": "yt_playlist"
  },
  "genesis owusu|smiling with no teeth": {
   "fecha": "2026-11-15",
@@ -2429,6 +2445,20 @@
   "id": 548152878,
   "tipo": "bandcamp"
  },
+ "sfdk andreas lutz|salto de fe": {
+  "fecha": "2026-11-23",
+  "tipo": "ninguno"
+ },
+ "sfdk craneo|salto de fe": {
+  "fecha": "2026-11-23",
+  "tipo": "ninguno"
+ },
+ "sfdk|salto de fe": {
+  "fecha": "2026-11-23",
+  "fuente": "busqueda",
+  "id": "PLR7Dw7F_9QSc",
+  "tipo": "yt_playlist"
+ },
  "shade k|the essential collection of monkey 2025 part 1": {
   "fecha": "2026-11-15",
   "tipo": "ninguno"
@@ -3132,5 +3162,11 @@
   "fuente": "busqueda",
   "id": "8kDG_8Pyc8U",
   "tipo": "yt_video"
+ },
+ "青葉市子|アタンの風": {
+  "fecha": "2026-11-23",
+  "fuente": "busqueda",
+  "id": "PLKIqJ44QpT4wmcBsD8zQs3qb8YGLuOj7b",
+  "tipo": "yt_playlist"
  }
 }
