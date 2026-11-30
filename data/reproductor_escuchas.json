@@ -253,6 +253,10 @@
   "fecha": "2026-11-15",
   "tipo": "ninguno"
  },
+ "aviador dro|programa en espiral": {
+  "fecha": "2026-11-30",
+  "tipo": "ninguno"
+ },
  "aviador dro|sintesis la produccion al poder": {
   "fecha": "2026-11-15",
   "fuente": "busqueda",
@@ -455,6 +459,12 @@
   "id": "PLDhajrZgo0TLufrSOoArLW2n0_V6PqhkN",
   "tipo": "yt_playlist"
  },
+ "chairlift|something": {
+  "fecha": "2026-11-30",
+  "fuente": "busqueda",
+  "id": "PL89297AE4FC509D91",
+  "tipo": "yt_playlist"
+ },
  "charli xcx|music fashion film": {
   "fecha": "2026-11-15",
   "fuente": "busqueda",
@@ -653,6 +663,12 @@
   "id": "PLKlbTXjy-F6q1fV-vU-rcWXeKf_w2JZyU",
   "tipo": "yt_playlist"
  },
+ "desire marea|on the romance of being": {
+  "fecha": "2026-11-30",
+  "fuente": "music-fuzzy",
+  "id": 3159758169,
+  "tipo": "bandcamp"
+ },
  "diana ross|the boss": {
   "fecha": "2026-11-15",
   "fuente": "busqueda",
@@ -797,6 +813,12 @@
   "id": "PLiMAkjqsDYt48Khm3v8lvKE9CgeW_Hc1J",
   "tipo": "yt_playlist"
  },
+ "erasure|day glo": {
+  "fecha": "2026-11-30",
+  "fuente": "music-fuzzy",
+  "id": 173221118,
+  "tipo": "bandcamp"
+ },
  "erasure|i say i say i say": {
   "fecha": "2026-11-15",
   "fuente": "busqueda",
@@ -819,6 +841,18 @@
   "fecha": "2026-11-15",
   "fuente": "busqueda",
   "id": "PLL-bCFPMpkAs95ucW4nzf7gbQi4Hrn4ui",
+  "tipo": "yt_playlist"
+ },
+ "erasure|snow globe": {
+  "fecha": "2026-11-30",
+  "fuente": "music-fuzzy",
+  "id": 95122373,
+  "tipo": "bandcamp"
+ },
+ "erasure|the violet flame": {
+  "fecha": "2026-11-30",
+  "fuente": "busqueda",
+  "id": "PLL-bCFPMpkAsPu1xrc4yVfJDic4gmbTQJ",
   "tipo": "yt_playlist"
  },
  "erasure|wild": {
@@ -960,6 +994,10 @@
   "fuente": "musicbrainz (búsqueda)",
   "id": 1953756903,
   "tipo": "bandcamp"
+ },
+ "function|where next": {
+  "fecha": "2026-11-30",
+  "tipo": "ninguno"
  },
  "funk deluxe|funk deluxe": {
   "fecha": "2026-11-16",
@@ -1311,6 +1349,12 @@
   "fecha": "2026-11-15",
   "fuente": "musicbrainz (edición del post)",
   "id": 3366868165,
+  "tipo": "bandcamp"
+ },
+ "kali malone|all life long": {
+  "fecha": "2026-11-30",
+  "fuente": "music-fuzzy",
+  "id": 397833191,
   "tipo": "bandcamp"
  },
  "kano|kano": {
