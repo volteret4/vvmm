@@ -1,7 +1,9 @@
-{{/* Subpestañas de escuchas: semanas / estadísticas */}}
+{{/* Subpestañas de escuchas: semanas / ahora / estadísticas */}}
 {{ $sec := site.GetPage "/escuchas" }}
+{{ $ah := site.GetPage "/escuchas/ahora" }}
 {{ $st := site.GetPage "/escuchas/estadisticas" }}
 <nav class="tabs">
-  {{ with $sec }}<a href="{{ .RelPermalink }}"{{ if ne $.Layout "estadisticas" }} class="on"{{ end }}>semanas</a>{{ end }}
+  {{ with $sec }}<a href="{{ .RelPermalink }}"{{ if not (in (slice "estadisticas" "ahora") $.Layout) }} class="on"{{ end }}>semanas</a>{{ end }}
+  {{ with $ah }}{{ if site.Params.listenbrainz }}<a href="{{ .RelPermalink }}"{{ if eq $.Layout "ahora" }} class="on"{{ end }}>ahora</a>{{ end }}{{ end }}
   {{ with $st }}<a href="{{ .RelPermalink }}"{{ if eq $.Layout "estadisticas" }} class="on"{{ end }}>estadísticas</a>{{ end }}
 </nav>
