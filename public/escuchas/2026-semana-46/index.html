@@ -1,0 +1,1260 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Semana 46 de 2026 · vvmm</title>
+  <meta name="description" content="Semana 46 de 2026">
+  <link rel="icon" href="/favicon.png">
+  
+  <link rel="stylesheet" href="/css/vvmm.min.b906515badf0e4f66e2a82729a429b59a7c8d46f650a9105e278f39307de97f0.css">
+  <link rel="alternate" type="application/rss+xml" href="/escuchas/2026-semana-46/index.xml" title="vvmm">
+  <meta property="og:url" content="/escuchas/2026-semana-46/">
+	<meta property="og:site_name" content="vvmm">
+	<meta property="og:title" content="Semana 46 de 2026">
+	<meta property="og:description" content="descubrimientos sonoros">
+	<meta property="og:locale" content="es_ES">
+	<meta property="og:type" content="website">
+
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="5d84fd6c-0760-4a0c-a2d0-ffabb82179f5"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">
+      <img src="/avatar.jpg" alt="">
+      <span><b>vvmm</b><small>descubrimientos sonoros</small></span>
+    </a>
+    <nav>
+      
+<button type="button" class="lupa" id="lupa" aria-label="Buscar" title="Buscar (/)">
+  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+</button>
+<dialog class="buscador" id="buscador" aria-label="Buscar">
+  <form method="dialog" class="bq">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    <input type="search" id="bq" placeholder="artista, disco o género…" autocomplete="off" spellcheck="false">
+    <button value="x" aria-label="Cerrar">esc</button>
+  </form>
+  <div class="bres" id="bres"></div>
+</dialog>
+<script>
+(function () {
+  var dlg = document.getElementById('buscador'), q = document.getElementById('bq'), res = document.getElementById('bres');
+  var idx = null, sel = 0, items = [];
+  var NOMBRE = { g: 'géneros', d: 'discos', c: 'colección' };
+  function norm(s) { return (s || '').toString().normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  function esc(s) { return (s || '').toString().replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function load() {
+    if (idx) return Promise.resolve(idx);
+    return fetch('\/index.json').then(function (r) { return r.json(); }).then(function (d) {
+      idx = d.map(function (x) { x.k = norm([x.a, x.b, (x.g || []).join(' ')].join(' ')); x.kn = norm(x.b); x.ka = norm(x.a); return x; });
+      return idx;
+    });
+  }
+  
+  function gen(g, words) {
+    var hit = g.filter(function (x) { return words.some(function (w) { return norm(x).indexOf(w) >= 0; }); });
+    return hit.concat(g.filter(function (x) { return hit.indexOf(x) < 0; })).slice(0, 3);
+  }
+  function open() { dlg.showModal(); q.select(); load().then(render); }
+  function render() {
+    var words = norm(q.value).split(/\s+/).filter(Boolean);
+    if (!idx) return;
+    if (!words.length) { res.innerHTML = '<p class="bvacio">Escribe para buscar en discos, colección y géneros.</p>'; items = []; return; }
+    var grupos = { g: [], d: [], c: [] };
+    idx.forEach(function (x) {
+      if (!words.every(function (w) { return x.k.indexOf(w) >= 0; })) return;
+      var full = words.join(' ');
+      x.p = (x.kn === full ? 0 : x.kn.indexOf(full) === 0 || x.ka.indexOf(full) === 0 ? 1 : 2) - (x.n ? Math.min(x.n, 50) / 100 : 0);
+      grupos[x.s].push(x);
+    });
+    var html = '';
+    ['g', 'd', 'c'].forEach(function (s) {
+      var l = grupos[s].sort(function (a, b) { return a.p - b.p; });
+      if (!l.length) return;
+      var max = s === 'g' ? 12 : 30;
+      html += '<h3>' + NOMBRE[s] + ' <small>' + l.length + '</small></h3>';
+      if (s === 'g') {
+        html += '<div class="bgen">' + l.slice(0, max).map(function (x) { return '<a href="' + x.u + '">' + esc(x.b) + '<sup>' + x.n + '</sup></a>'; }).join('') + '</div>';
+      } else {
+        html += '<ul>' + l.slice(0, max).map(function (x) {
+          return '<li><a href="' + x.u + '">' + (x.i ? '<img src="' + x.i + '" alt="" loading="lazy">' : '<span class="bnoc"></span>') +
+            '<span><b>' + esc(x.b) + '</b><i>' + esc(x.a) + (x.g && x.g.length ? ' · ' + esc(gen(x.g, words).join(', ')) : '') + '</i></span></a></li>';
+        }).join('') + '</ul>';
+        if (l.length > max) html += '<p class="bmas">y ' + (l.length - max) + ' más…</p>';
+      }
+    });
+    res.innerHTML = html || '<p class="bvacio">Nada para «' + esc(q.value) + '».</p>';
+    items = Array.prototype.slice.call(res.querySelectorAll('a'));
+    sel = 0; mark();
+  }
+  function mark() { items.forEach(function (a, i) { a.classList.toggle('sel', i === sel); }); if (items[sel]) items[sel].scrollIntoView({ block: 'nearest' }); }
+  document.getElementById('lupa').addEventListener('click', open);
+  q.addEventListener('input', render);
+  q.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (items.length) { sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; mark(); } }
+    else if (e.key === 'Enter') { e.preventDefault(); if (items[sel]) location.href = items[sel].href; }
+  });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && !dlg.open && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); open(); }
+  });
+})();
+</script>
+
+      
+      
+        
+        <a href="/">discos</a>
+      
+        
+        <a href="/tags/">generos</a>
+      
+        
+        <a href="/coleccion/">colección</a>
+      
+        
+        <a href="/escuchas/" class="on">escuchas</a>
+      
+        
+        <a href="/playlists/spotify/">playlists</a>
+      
+    </nav>
+  </header>
+  <main>
+    
+
+  
+  <header class="pagehead weekhead">
+    <h1>semana 46<small>2026</small></h1>
+    <p>9–15 nov 2026 · 515 escuchas · 56 discos</p>
+    
+    
+    
+    <p class="leyenda">
+      <span><i class="nuevo art">★</i> 19 artistas nuevos</span>
+      <span><i class="nuevo">✦</i> 10 discos nuevos de artistas conocidos</span>
+      <span><i class="nuevo nov">◆</i> 5 novedades (publicadas hace menos de 3 meses)</span>
+    </p>
+    
+  </header>
+  <nav class="pager weeknav">
+    
+    
+    <a href="/escuchas/2026-semana-47/">← semana 47</a>
+    <a href="/escuchas/">todas las semanas</a>
+    <a href="/escuchas/2026-semana-45/">semana 45 →</a>
+  </nav>
+  <section class="grid">
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/001-combichrist---the-venom-in-the-mouth-of-god/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>The Venom In The Mouth Of God</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>The Venom In The Mouth Of God</b>
+          <span>Combichrist</span>
+          <time>#1 · 23 escuchas · <span class="corazon" title="1 en Mix">♥ 1</span></time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/002-schwefelgelb---das-ende-vom-kreis/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Das Ende vom Kreis</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Das Ende vom Kreis</b>
+          <span>Schwefelgelb</span>
+          <time>#2 · 17 escuchas · <span class="corazon" title="5 en Mix">♥ 5</span></time>
+          
+<em class="nuevo-txt">✦ disco nuevo</em>
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/003-10cc---mirror-mirror/">
+        <div class="sleeve">
+          
+            
+            <img src="/escuchas-portadas/49e3dcbafb96d864_hu_c1a3bf8055f05466.webp" width="360" height="360" loading="lazy" alt="10cc - Mirror Mirror">
+          
+        </div>
+        <div class="cap">
+          <b>Mirror Mirror</b>
+          <span>10cc</span>
+          <time>#3 · 14 escuchas · <span class="corazon" title="6 en Mix">♥ 6</span></time>
+          
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/004-primal-scream---screamadelica/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Screamadelica</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Screamadelica</b>
+          <span>Primal Scream</span>
+          <time>#4 · 11 escuchas · <span class="corazon" title="6 en Mix">♥ 6</span></time>
+          
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/005-and-one---nordhausen/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Nordhausen</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Nordhausen</b>
+          <span>And One</span>
+          <time>#5 · 10 escuchas · <span class="corazon" title="4 en Mix">♥ 4</span></time>
+          
+<em class="nuevo-txt">✦ disco nuevo</em>
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/006-menahan-street-band---illusions/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Illusions</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Illusions</b>
+          <span>Menahan Street Band</span>
+          <time>#6 · 10 escuchas</time>
+          
+<em class="nuevo-txt">✦ disco nuevo</em>
+<em class="nuevo-txt nov">◆ novedad</em>
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/007-ministry---with-sympathy-remaster/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>With Sympathy (Remaster)</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>With Sympathy (Remaster)</b>
+          <span>Ministry</span>
+          <time>#7 · 10 escuchas · <span class="corazon" title="2 en Mix">♥ 2</span></time>
+          
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/008-sdh---rider/">
+        <div class="sleeve">
+          
+            
+            <img src="/escuchas-portadas/be2ab76e14407cef_hu_9d3ba66aed50f396.webp" width="360" height="360" loading="lazy" alt="SDH - Rider">
+          
+        </div>
+        <div class="cap">
+          <b>Rider</b>
+          <span>SDH</span>
+          <time>#8 · 10 escuchas · <span class="corazon" title="2 en Mix">♥ 2</span></time>
+          
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/009-the-notorious-b-i-g---ready-to-die/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Ready to Die</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Ready to Die</b>
+          <span>The Notorious B.I.G.</span>
+          <time>#9 · 9 escuchas · <span class="corazon" title="1 en Mix">♥ 1</span></time>
+          
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/010-timo-maas---loud/">
+        <div class="sleeve">
+          
+            
+            <img src="/escuchas-portadas/f039b7443c47f259_hu_507145b65786ce8d.webp" width="360" height="360" loading="lazy" alt="Timo Maas - Loud">
+          
+        </div>
+        <div class="cap">
+          <b>Loud</b>
+          <span>Timo Maas</span>
+          <time>#10 · 9 escuchas · <span class="corazon" title="1 en Mix">♥ 1</span></time>
+          
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/011-chichi-peralta---pa-otro-la-o/">
+        <div class="sleeve">
+          
+            
+            <img src="/escuchas-portadas/0a5d401f171a0a2e_hu_3f19626037055640.webp" width="360" height="360" loading="lazy" alt="Chichi Peralta - Pa&#39; otro la&#39;o">
+          
+        </div>
+        <div class="cap">
+          <b>Pa&#39; otro la&#39;o</b>
+          <span>Chichi Peralta</span>
+          <time>#11 · 8 escuchas</time>
+          
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/012-el-aviador-dro---sintesis-la-produccion-al-poder/">
+        <div class="sleeve">
+          
+            
+            <img src="/escuchas-portadas/34c3b3e5a9545188_hu_e92e16ac0c01a5f.webp" width="360" height="360" loading="lazy" alt="El Aviador Dro - Sintesis: La Produccion al Poder">
+          
+        </div>
+        <div class="cap">
+          <b>Sintesis: La Produccion al Poder</b>
+          <span>El Aviador Dro</span>
+          <time>#12 · 8 escuchas</time>
+          
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/013-ensemble-of-the-bulgarian-republic---music-of-bulgaria/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Music of Bulgaria</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Music of Bulgaria</b>
+          <span>Ensemble of the Bulgarian Republic</span>
+          <time>#13 · 8 escuchas · <span class="corazon" title="3 en Mix">♥ 3</span></time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/014-juan-luis-guerra---ojala-que-llueva-cafe/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Ojala Que Llueva Cafe</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Ojala Que Llueva Cafe</b>
+          <span>Juan Luis Guerra</span>
+          <time>#14 · 8 escuchas</time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/015-kon-kan---move-to-move/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Move to Move</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Move to Move</b>
+          <span>Kon Kan</span>
+          <time>#15 · 8 escuchas · <span class="corazon" title="4 en Mix">♥ 4</span></time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/016-purity-ring---shrines/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Shrines</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Shrines</b>
+          <span>Purity Ring</span>
+          <time>#16 · 8 escuchas</time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/017-ultravox---systems-of-romance/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Systems of Romance</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Systems of Romance</b>
+          <span>Ultravox</span>
+          <time>#17 · 8 escuchas</time>
+          
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/018-anderson-paak---heavy-is-the-crown/">
+        <div class="sleeve">
+          
+            
+            <img src="/escuchas-portadas/84dc84e9d3a8af33_hu_e0ecbb66f36abc9f.webp" width="360" height="360" loading="lazy" alt="Anderson .Paak - Heavy is the crown">
+          
+        </div>
+        <div class="cap">
+          <b>Heavy is the crown</b>
+          <span>Anderson .Paak</span>
+          <time>#18 · 8 escuchas · <span class="corazon" title="2 en Mix">♥ 2</span></time>
+          
+
+<em class="nuevo-txt nov">◆ novedad</em>
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/019-erasure---other-people-s-songs/">
+        <div class="sleeve">
+          
+            
+            <img src="/escuchas-portadas/7aa661c7de4a6c29_hu_cd0247ce3610de28.webp" width="360" height="360" loading="lazy" alt="Erasure - Other People’s Songs">
+          
+        </div>
+        <div class="cap">
+          <b>Other People’s Songs</b>
+          <span>Erasure</span>
+          <time>#19 · 8 escuchas · <span class="corazon" title="5 en Mix">♥ 5</span></time>
+          
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/020-and-one---flop/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Flop!</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Flop!</b>
+          <span>And One</span>
+          <time>#20 · 7 escuchas</time>
+          
+<em class="nuevo-txt">✦ disco nuevo</em>
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/021-blaze---25-years-later/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>25 Years Later</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>25 Years Later</b>
+          <span>Blaze</span>
+          <time>#21 · 7 escuchas · <span class="corazon" title="5 en Mix">♥ 5</span></time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/022-el-aviador-dro---trance/">
+        <div class="sleeve">
+          
+            
+            <img src="/escuchas-portadas/e4f247a31aa41d8a_hu_15208715e22a4f82.webp" width="360" height="360" loading="lazy" alt="El Aviador Dro - Trance">
+          
+        </div>
+        <div class="cap">
+          <b>Trance</b>
+          <span>El Aviador Dro</span>
+          <time>#22 · 7 escuchas</time>
+          
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/023-helado-tropical---helado-tropical/">
+        <div class="sleeve">
+          
+            
+            <img src="/escuchas-portadas/9960b4a4cf28a1ca_hu_ac94bfefb907f81e.webp" width="360" height="360" loading="lazy" alt="Helado Tropical - Helado Tropical">
+          
+        </div>
+        <div class="cap">
+          <b>Helado Tropical</b>
+          <span>Helado Tropical</span>
+          <time>#23 · 7 escuchas · <span class="corazon" title="1 en Mix">♥ 1</span></time>
+          
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/024-schwefelgelb---alt-und-neu/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Alt und Neu</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Alt und Neu</b>
+          <span>Schwefelgelb</span>
+          <time>#24 · 7 escuchas</time>
+          
+<em class="nuevo-txt">✦ disco nuevo</em>
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/025-a-ha---hunting-high-and-low/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Hunting High and Low</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Hunting High and Low</b>
+          <span>a-ha</span>
+          <time>#25 · 7 escuchas</time>
+          
+<em class="nuevo-txt">✦ disco nuevo</em>
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/026-el-aviador-dro---mecanisburgo/">
+        <div class="sleeve">
+          
+            
+            <img src="/escuchas-portadas/f7985151bf45dcdf_hu_72132a56fbcbc7ef.webp" width="360" height="360" loading="lazy" alt="El Aviador Dro - Mecanisburgo">
+          
+        </div>
+        <div class="cap">
+          <b>Mecanisburgo</b>
+          <span>El Aviador Dro</span>
+          <time>#26 · 6 escuchas · <span class="corazon" title="6 en Mix">♥ 6</span></time>
+          
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/027-function---existenz/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Existenz</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Existenz</b>
+          <span>Function</span>
+          <time>#27 · 6 escuchas</time>
+          
+<em class="nuevo-txt">✦ disco nuevo</em>
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/028-grimes---visions/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Visions</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Visions</b>
+          <span>Grimes</span>
+          <time>#28 · 6 escuchas · <span class="corazon" title="7 en Mix">♥ 7</span></time>
+          
+<em class="nuevo-txt">✦ disco nuevo</em>
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/029-ziq---extra-grush/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Extra Grush</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Extra Grush</b>
+          <span>µ-Ziq</span>
+          <time>#29 · 6 escuchas · <span class="corazon" title="3 en Mix">♥ 3</span></time>
+          
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/030-erasure---chorus-2020-deluxe-edition-remastered/">
+        <div class="sleeve">
+          
+            
+            <img src="/escuchas-portadas/f986763f1109623e_hu_d7f8e84828fa43be.webp" width="360" height="360" loading="lazy" alt="Erasure - Chorus (2020 Deluxe Edition, Remastered)">
+          
+        </div>
+        <div class="cap">
+          <b>Chorus (2020 Deluxe Edition, Remastered)</b>
+          <span>Erasure</span>
+          <time>#30 · 6 escuchas · <span class="corazon" title="1 en Mix">♥ 1</span></time>
+          
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/031-psyche---elements-1989-1990/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Elements 1989-1990</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Elements 1989-1990</b>
+          <span>Psyche</span>
+          <time>#31 · 5 escuchas</time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/032-rex-the-dog---the-rex-the-dog-show/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>The Rex The Dog Show</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>The Rex The Dog Show</b>
+          <span>Rex the Dog</span>
+          <time>#32 · 5 escuchas · <span class="corazon" title="5 en Mix">♥ 5</span></time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/033-ruben-blades-willie-colon---siembra-special-edition/">
+        <div class="sleeve">
+          
+            
+            <img src="/escuchas-portadas/8c019ee65e2914ea_hu_4c3d30748bbf578d.webp" width="360" height="360" loading="lazy" alt="Rubén Blades &amp; Willie Colón - Siembra (Special Edition)">
+          
+        </div>
+        <div class="cap">
+          <b>Siembra (Special Edition)</b>
+          <span>Rubén Blades &amp; Willie Colón</span>
+          <time>#33 · 5 escuchas · <span class="corazon" title="1 en Mix">♥ 1</span></time>
+          
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/034-sweet-sensation---sad-sweet-dreamer/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Sad Sweet Dreamer</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Sad Sweet Dreamer</b>
+          <span>Sweet Sensation</span>
+          <time>#34 · 5 escuchas · <span class="corazon" title="1 en Mix">♥ 1</span></time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/035-x---ray-of-hope/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Ray Of Hope</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Ray Of Hope</b>
+          <span>山下達郎</span>
+          <time>#35 · 5 escuchas · <span class="corazon" title="2 en Mix">♥ 2</span></time>
+          
+<em class="nuevo-txt">✦ disco nuevo</em>
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/036-alejandro-mosso---gaia/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Gaia</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Gaia</b>
+          <span>Alejandro Mosso</span>
+          <time>#36 · 5 escuchas · <span class="corazon" title="1 en Mix">♥ 1</span></time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/037-argento---miraggi/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Miraggi</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Miraggi</b>
+          <span>Argento</span>
+          <time>#37 · 4 escuchas · <span class="corazon" title="1 en Mix">♥ 1</span></time>
+          
+
+<em class="nuevo-txt nov">◆ novedad</em>
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/038-ashra---new-age-of-earth/">
+        <div class="sleeve">
+          
+            
+            <img src="/escuchas-portadas/f94b0c42a70fdd4b_hu_14bef385610e52c2.webp" width="360" height="360" loading="lazy" alt="Ashra - New Age of Earth">
+          
+        </div>
+        <div class="cap">
+          <b>New Age of Earth</b>
+          <span>Ashra</span>
+          <time>#38 · 4 escuchas · <span class="corazon" title="1 en Mix">♥ 1</span></time>
+          
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/039-gesaffelstein---aleph/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Aleph</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Aleph</b>
+          <span>Gesaffelstein</span>
+          <time>#39 · 4 escuchas · <span class="corazon" title="4 en Mix">♥ 4</span></time>
+          
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/040-grupo-niche---cielo-de-tambores/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Cielo De Tambores</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Cielo De Tambores</b>
+          <span>Grupo Niche</span>
+          <time>#40 · 4 escuchas · <span class="corazon" title="3 en Mix">♥ 3</span></time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/041-joe-goddard---you/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>You</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>You</b>
+          <span>Joe Goddard</span>
+          <time>#41 · 4 escuchas · <span class="corazon" title="1 en Mix">♥ 1</span></time>
+          
+<em class="nuevo-txt">✦ disco nuevo</em>
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/042-the-5th-dimension---individually-collectively-living-together-growing-together/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Individually &amp; Collectively-Living Together, Growing Together</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Individually &amp; Collectively-Living Together, Growing Together</b>
+          <span>The 5th Dimension</span>
+          <time>#42 · 4 escuchas</time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/043-the-other-people-place---lifestyles-of-the-laptop-cafe/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Lifestyles Of The Laptop Café</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Lifestyles Of The Laptop Café</b>
+          <span>The Other People Place</span>
+          <time>#43 · 4 escuchas · <span class="corazon" title="2 en Mix">♥ 2</span></time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/044-undo---motas-de-polvo/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Motas de polvo</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Motas de polvo</b>
+          <span>Undo</span>
+          <time>#44 · 4 escuchas · <span class="corazon" title="3 en Mix">♥ 3</span></time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/045-wings---wings-at-the-speed-of-sound-paul-mccartney-archive-collection-us-2014-/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Wings at the Speed of Sound (Paul McCartney Archive Collection) (US) [2014 MPL Remaster] (Disc 1)</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Wings at the Speed of Sound (Paul McCartney Archive Collection) (US) [2014 MPL Remaster] (Disc 1)</b>
+          <span>Wings</span>
+          <time>#45 · 4 escuchas · <span class="corazon" title="2 en Mix">♥ 2</span></time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/046-yes---fragile/">
+        <div class="sleeve">
+          
+            
+            <img src="/escuchas-portadas/d3827391d46c101a_hu_437724bcd0206592.webp" width="360" height="360" loading="lazy" alt="Yes - Fragile">
+          
+        </div>
+        <div class="cap">
+          <b>Fragile</b>
+          <span>Yes</span>
+          <time>#46 · 4 escuchas · <span class="corazon" title="1 en Mix">♥ 1</span></time>
+          
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/047-adeva---adeva/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Adeva!</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Adeva!</b>
+          <span>Adeva</span>
+          <time>#47 · 4 escuchas · <span class="corazon" title="3 en Mix">♥ 3</span></time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/048-combichrist---one-fire/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>One Fire</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>One Fire</b>
+          <span>Combichrist</span>
+          <time>#48 · 4 escuchas · <span class="corazon" title="2 en Mix">♥ 2</span></time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/049-gameboyz---iberic-n-roll/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Iberic&#39;n&#39;Roll</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Iberic&#39;n&#39;Roll</b>
+          <span>Gameboyz</span>
+          <time>#49 · 4 escuchas</time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/050-greta-van-fleet---palace-for-the-people/">
+        <div class="sleeve">
+          
+            
+            <img src="/escuchas-portadas/5b706500bf7ad5ce_hu_8fe3fe4c1ea802ba.webp" width="360" height="360" loading="lazy" alt="Greta Van Fleet - Palace for the People">
+          
+        </div>
+        <div class="cap">
+          <b>Palace for the People</b>
+          <span>Greta Van Fleet</span>
+          <time>#50 · 3 escuchas</time>
+          
+
+<em class="nuevo-txt nov">◆ novedad</em>
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/051-madeline-goldstein---speaking-to-the-body/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Speaking to the Body</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Speaking to the Body</b>
+          <span>Madeline Goldstein</span>
+          <time>#51 · 3 escuchas · <span class="corazon" title="2 en Mix">♥ 2</span></time>
+          
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/052-maenad-veyl---body-count/">
+        <div class="sleeve">
+          
+            
+            <img src="/escuchas-portadas/d3a7c7b7f9f3def4_hu_384bb18a197f4f48.webp" width="360" height="360" loading="lazy" alt="Maenad Veyl - Body Count">
+          
+        </div>
+        <div class="cap">
+          <b>Body Count</b>
+          <span>Maenad Veyl</span>
+          <time>#52 · 3 escuchas · <span class="corazon" title="7 en Mix">♥ 7</span></time>
+          
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/053-and-one---bodypop/">
+        <div class="sleeve">
+          
+            
+            <img src="/escuchas-portadas/a2add58cc79f3bc5_hu_25f8ae6c976633da.webp" width="360" height="360" loading="lazy" alt="And One - Bodypop">
+          
+        </div>
+        <div class="cap">
+          <b>Bodypop</b>
+          <span>And One</span>
+          <time>#53 · 3 escuchas · <span class="corazon" title="4 en Mix">♥ 4</span></time>
+          
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/054-carly-rae-jepsen---day-and-night/">
+        <div class="sleeve">
+          
+            
+            <img src="/escuchas-portadas/e5e3b45928fed7e2_hu_6aa30dd33ff92488.webp" width="360" height="360" loading="lazy" alt="Carly Rae Jepsen - Day and Night">
+          
+        </div>
+        <div class="cap">
+          <b>Day and Night</b>
+          <span>Carly Rae Jepsen</span>
+          <time>#54 · 3 escuchas · <span class="corazon" title="3 en Mix">♥ 3</span></time>
+          
+
+<em class="nuevo-txt nov">◆ novedad</em>
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/055-irini---lost-in-dreams/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>lost in dreams</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>lost in dreams</b>
+          <span>Irini</span>
+          <time>#55 · 3 escuchas · <span class="corazon" title="1 en Mix">♥ 1</span></time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-46/056-kraftwerk---the-man-machine/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>The Man•Machine</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>The Man•Machine</b>
+          <span>Kraftwerk</span>
+          <time>#56 · 3 escuchas · <span class="corazon" title="3 en Mix">♥ 3</span></time>
+          
+
+
+
+        </div>
+      </a>
+    
+  </section>
+
+
+  </main>
+  <footer class="foot">
+    203 discos destacados ·
+    <a href="https://github.com/volteret4" rel="me noopener">Github</a>
+  </footer>
+</body>
+</html>
