@@ -35,7 +35,7 @@ from enlaces import norm  # noqa: E402
 from reproductor import search as youtube  # noqa: E402
 
 RAIZ = Path(__file__).resolve().parent.parent
-MFUZZ_DB = '/home/pepe/contenedores/repeat-one/data/mfuzz-db/musica_local.sqlite'
+MFUZZ_DB = '/home/pepe/contenedores/tumtumpa/data/mfuzz-db/musica_local.sqlite'
 MFUZZ_SQL = f'''
 import json, sqlite3
 c = sqlite3.connect("file:{MFUZZ_DB}?mode=ro", uri=True)

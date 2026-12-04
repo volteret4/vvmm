@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Genera la sección «escuchas»: lo escuchado cada semana, agrupado por álbum.
 
-Los scrobbles salen de repeat-one en pepecono, que ya los extrae a diario de Last.fm
-(contenedor lastfm-scrobbles, /data/lastfm_stats.db). Sello, fecha y géneros de cada
+Los scrobbles salen de tumtumpa en pepecono, que ya los extrae a diario de ListenBrainz
+(contenedor scrobbles, /data/lastfm_stats.db). Sello, fecha y géneros de cada
 álbum, y su MBID, salen de explorer.db (servicio lastfm-explorer). Ambas bases se
-copian por ssh a .cache/repeat-one/ al empezar y se consultan en local.
+copian por ssh a .cache/tumtumpa/ al empezar y se consultan en local.
 
 Cada semana (ISO, de lunes a domingo, hora de Madrid) es una página
 content/escuchas/AAAA-semana-SS/ y cada álbum escuchado esa semana es un post dentro
@@ -24,9 +24,9 @@ Opciones:
   --min N            escuchas mínimas para que un álbum entre (por defecto 3)
   --max N            como mucho N álbumes por semana (0 = sin límite, por defecto)
   --incluir-actual   con --anio, incluye también la semana en curso (incompleta)
-  --host HOST        máquina de repeat-one (por defecto pepecono, vía ~/.ssh/config;
+  --host HOST        máquina de tumtumpa (por defecto pepecono, vía ~/.ssh/config;
                      «local» si se ejecuta en el propio pepecono)
-  --sin-copiar       usa las bases ya copiadas en .cache/repeat-one/ sin pedirlas
+  --sin-copiar       usa las bases ya copiadas en .cache/tumtumpa/ sin pedirlas
   --rebuscar         vuelve a buscar portadas que antes no se encontraron
   --raiz DIR         raíz del blog (por defecto, la carpeta padre de scripts/)
 Solo biblioteca estándar más ssh.
@@ -54,8 +54,8 @@ TZ = ZoneInfo('Europe/Madrid')
 UA = 'vvmm-escuchas/1.0'
 MESES = 'ene feb mar abr may jun jul ago sep oct nov dic'.split()
 # en pepecono
-STATS_CMD = 'docker exec lastfm-scrobbles cat /data/lastfm_stats.db'
-EXPLORER_CMD = 'cat contenedores/repeat-one/services/lastfm_explorer/explorer.db'
+STATS_CMD = 'docker exec scrobbles cat /data/lastfm_stats.db'
+EXPLORER_CMD = 'cat contenedores/tumtumpa/services/lastfm_explorer/explorer.db'
 # estrella gris que Last.fm devuelve cuando no tiene portada
 LASTFM_SIN_PORTADA = '2a96cbd8b46e442fc41c2b86b821562f'
 PORTADAS = 'escuchas-portadas'
@@ -76,7 +76,7 @@ def copiar(host, cmd, destino):
 
 
 def bases(raiz, host, sin_copiar):
-    d = raiz / '.cache' / 'repeat-one'
+    d = raiz / '.cache' / 'tumtumpa'
     d.mkdir(parents=True, exist_ok=True)
     stats, explorer = d / 'lastfm_stats.db', d / 'explorer.db'
     if not sin_copiar:
@@ -122,12 +122,12 @@ def primeras(db):
 # ── Mix: canciones guardadas (son también los corazones de Last.fm) ──────────
 
 # library.db de mixxx-info: una fila por canción de Mix (artista, disco, título, ruta)
-MIX_CMD = 'cat contenedores/repeat-one/services/mixxx_info/library.db'
+MIX_CMD = 'cat contenedores/tumtumpa/services/mixxx_info/library.db'
 
 
 def mix(raiz, host, sin_copiar):
     """{(artista, disco base): {títulos base}} de las canciones de Mix (sin Mix/.old)."""
-    f = raiz / '.cache' / 'repeat-one' / 'mix.db'
+    f = raiz / '.cache' / 'tumtumpa' / 'mix.db'
     if not (sin_copiar and f.exists()):
         try:
             copiar(host, MIX_CMD, f)
@@ -178,10 +178,10 @@ MIX_FAVORITAS_DESDE = date(2025, 11, 3)
 
 
 def lastfm_key(host):
-    """API key de Last.fm: la del entorno o, si no, la del contenedor lastfm-scrobbles de pepecono."""
+    """API key de Last.fm: la del entorno o, si no, la del contenedor scrobbles de pepecono."""
     if os.environ.get('LASTFM_API_KEY'):
         return os.environ['LASTFM_API_KEY']
-    cmd = 'docker exec lastfm-scrobbles printenv LASTFM_API_KEY'
+    cmd = 'docker exec scrobbles printenv LASTFM_API_KEY'
     orden = ['bash', '-c', cmd] if host == 'local' else ['ssh', '-o', 'BatchMode=yes', host, cmd]
     r = subprocess.run(orden, capture_output=True, text=True)
     return r.stdout.strip()
@@ -189,7 +189,7 @@ def lastfm_key(host):
 
 def favoritas(raiz, host, sin_copiar, usuario='paqueradejere'):
     """[(artista, título, ts)] de las canciones favoritas (loved) en Last.fm."""
-    f = raiz / '.cache' / 'repeat-one' / 'favoritas.json'
+    f = raiz / '.cache' / 'tumtumpa' / 'favoritas.json'
     if sin_copiar and f.exists():
         return json.loads(f.read_text())
     key = lastfm_key(host)
@@ -218,7 +218,7 @@ def mix_altas(raiz, db, host, sin_copiar):
     """Fecha de alta en Mix de cada canción: favorita en Last.fm (desde MIX_FAVORITAS_DESDE) o primera escucha.
 
     Devuelve ({'AAAA-MM-DD': [por favorita, por primera escucha]}, sin fecha)."""
-    f = raiz / '.cache' / 'repeat-one' / 'mix.db'
+    f = raiz / '.cache' / 'tumtumpa' / 'mix.db'
     if not f.exists():
         return {}, 0
     desde = datetime.combine(MIX_FAVORITAS_DESDE, datetime.min.time(), TZ).timestamp()
