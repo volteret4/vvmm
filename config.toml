@@ -62,6 +62,8 @@ favicon = 'favicon.ico'
     description = 'descubrimientos sonoros'
     menu_item_separator = " - "
     avatar = 'avatar.jpg'
+    # widget de escuchas en directo (/escuchas/ahora/ y portada); vacío = sin widget
+    listenbrainz = 'guevifrito'
     [[params.social]]
         icon = "brand-github"
         name = "Github"

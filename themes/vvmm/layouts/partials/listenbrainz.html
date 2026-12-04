@@ -1,0 +1,8 @@
+{{/* Widget de ListenBrainz (assets/js/listenbrainz.js).
+     Uso: {{ partial "listenbrainz.html" (dict "modo" "lista" "tracks" 50) }}
+     Usuario en config.toml: [params] listenbrainz = "..." */}}
+{{ with site.Params.listenbrainz }}
+  {{ $js := resources.Get "js/listenbrainz.js" | resources.Minify | resources.Fingerprint }}
+  <script defer src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}"></script>
+  <lb-escuchas user="{{ . }}" modo="{{ $.modo | default "lista" }}" tracks="{{ $.tracks | default 50 }}" interval="{{ $.interval | default 60 }}" indice="{{ "index.json" | relURL }}"{{ with $.enlace }} enlace="{{ . }}"{{ end }}{{ with $.class }} class="{{ . }}"{{ end }}></lb-escuchas>
+{{ end }}

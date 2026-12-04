@@ -15,6 +15,9 @@
       </div>
     </a>
   {{ end }}
+  {{ with site.GetPage "/escuchas/ahora" }}
+    <section class="lb-portada">{{ partial "listenbrainz.html" (dict "modo" "tira" "tracks" 8 "interval" 120 "enlace" .RelPermalink) }}</section>
+  {{ end }}
 {{ end }}
 <section class="grid">
   {{ range $pag.Pages }}{{ partial "card.html" . }}{{ end }}

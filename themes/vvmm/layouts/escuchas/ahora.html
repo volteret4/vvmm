@@ -1,0 +1,11 @@
+{{ define "main" }}
+<header class="pagehead">
+  <h1>escuchas</h1>
+  <p>en directo desde listenbrainz</p>
+  {{ partial "escuchas-tabs.html" . }}
+</header>
+<div class="lb-pagina">
+  {{ partial "listenbrainz.html" (dict "modo" "lista" "tracks" 60) }}
+  {{ with .Content }}<aside class="prose lb-aside">{{ . }}</aside>{{ end }}
+</div>
+{{ end }}
