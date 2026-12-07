@@ -507,6 +507,16 @@
   "id": "PLaPto5g3UxyDzlb79rdlG3cbkJRpn1eB9",
   "tipo": "yt_playlist"
  },
+ "claraguilar|figura": {
+  "fecha": "2026-12-07",
+  "tipo": "ninguno"
+ },
+ "cluster|cluster ii": {
+  "fecha": "2026-12-07",
+  "fuente": "busqueda",
+  "id": "PLs9zwqXsceUjsUkkDuYTBX1m7o8jLEaGA",
+  "tipo": "yt_playlist"
+ },
  "colombo|antiques of the future": {
   "fecha": "2026-11-15",
   "fuente": "busqueda",
@@ -780,6 +790,12 @@
   "fuente": "musicbrainz (búsqueda)",
   "id": 1629256239,
   "tipo": "bandcamp"
+ },
+ "eliane radigue|vice versa etc": {
+  "fecha": "2026-12-07",
+  "fuente": "busqueda",
+  "id": "nzcQ0BqmvrQ",
+  "tipo": "yt_video"
  },
  "ellen allien|new life": {
   "fecha": "2026-11-15",
@@ -1105,6 +1121,12 @@
   "id": "PLeRV1bM-SY9w",
   "tipo": "yt_playlist"
  },
+ "grimes|halfaxa": {
+  "fecha": "2026-12-07",
+  "fuente": "busqueda",
+  "id": "PLlq7Qg7QtlOENjexKZVxaujnbw4nWeBEo",
+  "tipo": "yt_playlist"
+ },
  "grimes|visions": {
   "fecha": "2026-11-16",
   "fuente": "busqueda",
@@ -1180,6 +1202,12 @@
   "fuente": "musicbrainz (búsqueda)",
   "id": 1937326054,
   "tipo": "bandcamp"
+ },
+ "i hate models|state of control ep": {
+  "fecha": "2026-12-07",
+  "fuente": "busqueda",
+  "id": "MrlRpiydudY",
+  "tipo": "yt_video"
  },
  "ils|soul trader": {
   "fecha": "2026-11-15",
@@ -1412,6 +1440,12 @@
  "ken ishii yuada|focus": {
   "fecha": "2026-11-15",
   "tipo": "ninguno"
+ },
+ "kettel|myam james 2": {
+  "fecha": "2026-12-07",
+  "fuente": "music-fuzzy",
+  "id": 1688522941,
+  "tipo": "bandcamp"
  },
  "kim gordon|play me": {
   "fecha": "2026-11-15",
@@ -1701,6 +1735,12 @@
   "fecha": "2026-11-15",
   "tipo": "ninguno"
  },
+ "luigi tozzi|tender is the night": {
+  "fecha": "2026-12-07",
+  "fuente": "music-fuzzy",
+  "id": 877862053,
+  "tipo": "bandcamp"
+ },
  "lyn collins|think": {
   "fecha": "2026-11-15",
   "fuente": "busqueda",
@@ -1965,6 +2005,12 @@
   "id": 3880180399,
   "tipo": "bandcamp"
  },
+ "neil young|trans": {
+  "fecha": "2026-12-07",
+  "fuente": "busqueda",
+  "id": "PLuJB6kivNRRIfjgQ7BpZnI_kh06BtSqio",
+  "tipo": "yt_playlist"
+ },
  "neu|neu 86": {
   "fecha": "2026-11-15",
   "fuente": "busqueda",
@@ -2015,6 +2061,16 @@
   "id": "PLGaDDrFa8nmCUKP2uMLrK7NYDeNB0cbfk",
   "tipo": "yt_playlist"
  },
+ "nnhmn|circle of doom": {
+  "fecha": "2026-12-07",
+  "fuente": "music-fuzzy",
+  "id": 2893388350,
+  "tipo": "bandcamp"
+ },
+ "nnhmn|opera of lust the art of sorrow pt 1": {
+  "fecha": "2026-12-07",
+  "tipo": "ninguno"
+ },
  "noisia|block control ep": {
   "fecha": "2026-11-15",
   "tipo": "ninguno"
@@ -2053,6 +2109,12 @@
   "fecha": "2026-11-15",
   "fuente": "musicbrainz (otra edición)",
   "id": 2697777392,
+  "tipo": "bandcamp"
+ },
+ "o yuki conjugate philipp otterbach|sleep machines": {
+  "fecha": "2026-12-07",
+  "fuente": "musicbrainz (edición del post)",
+  "id": 2327479583,
   "tipo": "bandcamp"
  },
  "octo octa|for lovers": {
@@ -2219,6 +2281,12 @@
   "id": "iJ_uQ85e8zg",
   "tipo": "yt_video"
  },
+ "plug|variety magic": {
+  "fecha": "2026-12-07",
+  "fuente": "music-fuzzy",
+  "id": 662393660,
+  "tipo": "bandcamp"
+ },
  "poison ruin|hymns from the hills": {
   "fecha": "2026-11-15",
   "fuente": "music-fuzzy",
@@ -2309,11 +2377,21 @@
   "id": 1420786389,
   "tipo": "bandcamp"
  },
+ "regal|red dress": {
+  "fecha": "2026-12-07",
+  "fuente": "busqueda",
+  "id": "PLWKc-wYC2gAo",
+  "tipo": "yt_playlist"
+ },
  "remy shand|the way i feel": {
   "fecha": "2026-11-15",
   "fuente": "busqueda",
   "id": "PLjQjuNu3vVC-OoWWkF7oSLVoWQucmXzfE",
   "tipo": "yt_playlist"
+ },
+ "rendez vous elliot berthault francis mallari maxime gendre simon dubourg|superior state": {
+  "fecha": "2026-12-07",
+  "tipo": "ninguno"
  },
  "renee geyer|it s a man s man s world": {
   "fecha": "2026-11-15",
@@ -2606,6 +2684,10 @@
   "fuente": "musicbrainz (otra edición)",
   "id": 3572320023,
   "tipo": "bandcamp"
+ },
+ "sob story|doghouse": {
+  "fecha": "2026-12-07",
+  "tipo": "ninguno"
  },
  "squarepusher|kammerkonzert": {
   "fecha": "2026-11-15",
@@ -3000,6 +3082,12 @@
   "fuente": "busqueda",
   "id": "PLm7VFhx_e19qissJ94ShlgW8fi3kktnZf",
   "tipo": "yt_playlist"
+ },
+ "undertheskin|n e g a t i v e": {
+  "fecha": "2026-12-07",
+  "fuente": "busqueda",
+  "id": "Ij-o7lmhEYg",
+  "tipo": "yt_video"
  },
  "underworld|beaucoup fish": {
   "fecha": "2026-11-15",
