@@ -373,6 +373,12 @@
   "id": 1107540496,
   "tipo": "bandcamp"
  },
+ "boris brejcha|die maschinen sind gestrandet": {
+  "fecha": "2026-12-09",
+  "fuente": "music-fuzzy",
+  "id": 1501956309,
+  "tipo": "bandcamp"
+ },
  "boscoe|boscoe": {
   "fecha": "2026-11-15",
   "fuente": "busqueda",
@@ -888,6 +894,10 @@
   "fuente": "busqueda",
   "id": "PLDhwQzjySqffBimhrBgQHLdCtZKckm6Zg",
   "tipo": "yt_playlist"
+ },
+ "eris drew|devotion ep": {
+  "fecha": "2026-12-09",
+  "tipo": "ninguno"
  },
  "errorsmith|superlative fatigue": {
   "fecha": "2026-11-15",

@@ -19,7 +19,7 @@ novedad: true
 
 **Escuchas:** 8
 
-**Puesto:** 10 de 17
+**Puesto:** 10 de 19
 
 **Canciones distintas:** 4
 

@@ -1,10 +1,10 @@
 ---
 title: "Luigi Tozzi - Tender Is The Night"
-date: 2026-12-06T23:58:45+01:00
+date: 2026-12-06T23:58:44+01:00
 artist: "Luigi Tozzi"
 album: "Tender Is The Night"
 escuchas: 4
-puesto: 15
+puesto: 16
 semana: "2026-W49"
 clave: "luigi tozzi|tender is the night"
 nuevo_artista: true
@@ -16,7 +16,7 @@ nuevo_album: true
 
 **Escuchas:** 4
 
-**Puesto:** 15 de 17
+**Puesto:** 16 de 19
 
 **Canciones distintas:** 4
 

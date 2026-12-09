@@ -1,10 +1,10 @@
 ---
 title: "Sob Story - Doghouse"
-date: 2026-12-06T23:58:44+01:00
+date: 2026-12-06T23:58:45+01:00
 artist: "Sob Story"
 album: "Doghouse"
-escuchas: 4
-puesto: 16
+escuchas: 6
+puesto: 15
 semana: "2026-W49"
 clave: "sob story|doghouse"
 nuevo_artista: true
@@ -14,9 +14,9 @@ nuevo_album: true
 
 **Primera vez:** primera semana escuchando a este artista
 
-**Escuchas:** 4
+**Escuchas:** 6
 
-**Puesto:** 16 de 17
+**Puesto:** 15 de 19
 
 **Canciones distintas:** 4
 
@@ -30,7 +30,7 @@ nuevo_album: true
 
 | Canción | Escuchas |
 |---------|---------:|
-| Doghouse | 1 |
-| Grip Filth | 1 |
+| Doghouse | 2 |
+| Grip Filth | 2 |
 | Grip Filth (Harsh Mentor Remix) | 1 |
 | Linings of the Sublime | 1 |
