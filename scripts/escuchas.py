@@ -177,6 +177,11 @@ def clave_disco(artist, album):
 MIX_FAVORITAS_DESDE = date(2025, 11, 3)
 
 
+# Last.fm solo deja leer su API con cuenta Pro desde dic. 2026 (error 33): se usa lastfm-compat
+# (repeat-one), que imita la API sobre ListenBrainz/MusicBrainz/Cover Art Archive y no pide clave.
+LASTFM_API = os.environ.get('LASTFM_API_URL', 'http://192.168.1.133:8770/2.0/')
+
+
 def lastfm_key(host):
     """API key de Last.fm: la del entorno o, si no, la del contenedor scrobbles de pepecono."""
     if os.environ.get('LASTFM_API_KEY'):
@@ -188,19 +193,16 @@ def lastfm_key(host):
 
 
 def favoritas(raiz, host, sin_copiar, usuario='paqueradejere'):
-    """[(artista, título, ts)] de las canciones favoritas (loved) en Last.fm."""
+    """[(artista, título, ts)] de las canciones favoritas (loved): las de ListenBrainz, vía lastfm-compat."""
     f = raiz / '.cache' / 'tumtumpa' / 'favoritas.json'
     if sin_copiar and f.exists():
         return json.loads(f.read_text())
-    key = lastfm_key(host)
-    if not key:
-        print('  · sin API key de Last.fm: las altas en Mix usan solo la primera escucha', file=sys.stderr)
-        return json.loads(f.read_text()) if f.exists() else []
+    key = lastfm_key(host) or 'compat'   # lastfm-compat no la necesita
     out, page, pages = [], 1, 1
     while page <= pages:
         q = urllib.parse.urlencode({'method': 'user.getlovedtracks', 'user': usuario, 'limit': 1000,
                                     'page': page, 'api_key': key, 'format': 'json'})
-        req = urllib.request.Request('https://ws.audioscrobbler.com/2.0/?' + q, headers={'User-Agent': UA})
+        req = urllib.request.Request(LASTFM_API + '?' + q, headers={'User-Agent': UA})
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
                 d = json.load(r)['lovedtracks']
@@ -321,13 +323,11 @@ def tipo(data):
 
 
 def lastfm_portada(artist, album):
-    key = os.environ.get('LASTFM_API_KEY')
-    if not key:
-        return b''
+    key = os.environ.get('LASTFM_API_KEY') or 'compat'
     q = urllib.parse.urlencode({'method': 'album.getinfo', 'artist': artist, 'album': album,
                                 'autocorrect': 1, 'api_key': key, 'format': 'json'})
     try:
-        req = urllib.request.Request('https://ws.audioscrobbler.com/2.0/?' + q, headers={'User-Agent': UA})
+        req = urllib.request.Request(LASTFM_API + '?' + q, headers={'User-Agent': UA})
         with urllib.request.urlopen(req, timeout=30) as r:
             d = json.load(r)
     except urllib.error.HTTPError as e:
@@ -338,6 +338,10 @@ def lastfm_portada(artist, album):
         return b''
     url = next((i['#text'] for i in d.get('album', {}).get('image', []) if i.get('size') == 'extralarge'), '')
     m = re.search(r'/([0-9a-f]{32})\.(\w+)$', url)
+    if url and not m:
+        # lastfm-compat devuelve portadas de Cover Art Archive (…-500.jpg para extralarge)
+        data = bajar(url)
+        return data if tipo(data) else b''
     if not m or m.group(1) == LASTFM_SIN_PORTADA:
         return b''
     for ext in (m.group(2), 'jpg', 'png'):
