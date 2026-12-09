@@ -10,8 +10,7 @@ Cada semana (ISO, de lunes a domingo, hora de Madrid) es una página
 content/escuchas/AAAA-semana-SS/ y cada álbum escuchado esa semana es un post dentro
 de ella, ordenados por número de escuchas. Las portadas (500 px) se guardan en
 assets/escuchas-portadas/, una sola vez por disco aunque se repita en varias semanas:
-primero Cover Art Archive con el MBID y, si no hay, album.getInfo de Last.fm (solo si
-está LASTFM_API_KEY). Los discos sin portada se recuerdan en .cache/ y no se vuelven a
+primero Cover Art Archive con el MBID y, si no hay, album.getInfo del proxy lastfm-compat. Los discos sin portada se recuerdan en .cache/ y no se vuelven a
 buscar (--rebuscar para repetirlos).
 
 Regenerar una semana borra y vuelve a escribir solo la carpeta de esa semana.
@@ -57,6 +56,10 @@ MESES = 'ene feb mar abr may jun jul ago sep oct nov dic'.split()
 STATS_CMD = 'docker exec scrobbles cat /data/lastfm_stats.db'
 EXPLORER_CMD = 'cat contenedores/tumtumpa/services/lastfm_explorer/explorer.db'
 # estrella gris que Last.fm devuelve cuando no tiene portada
+# Last.fm exige Pro para leer de su API (error 33, desde 2026-12): las lecturas van al proxy
+# lastfm-compat de repeat-one (misma API, sobre MusicBrainz/ListenBrainz/Cover Art Archive)
+LASTFM_URL = os.environ.get('LASTFM_API_URL', 'http://192.168.1.133:8770/2.0/')
+LASTFM_KEY = os.environ.get('LASTFM_API_KEY') or 'vvmm'  # el proxy no la comprueba
 LASTFM_SIN_PORTADA = '2a96cbd8b46e442fc41c2b86b821562f'
 PORTADAS = 'escuchas-portadas'
 
@@ -177,32 +180,18 @@ def clave_disco(artist, album):
 MIX_FAVORITAS_DESDE = date(2025, 11, 3)
 
 
-def lastfm_key(host):
-    """API key de Last.fm: la del entorno o, si no, la del contenedor scrobbles de pepecono."""
-    if os.environ.get('LASTFM_API_KEY'):
-        return os.environ['LASTFM_API_KEY']
-    cmd = 'docker exec scrobbles printenv LASTFM_API_KEY'
-    orden = ['bash', '-c', cmd] if host == 'local' else ['ssh', '-o', 'BatchMode=yes', host, cmd]
-    r = subprocess.run(orden, capture_output=True, text=True)
-    return r.stdout.strip()
-
-
 def favoritas(raiz, host, sin_copiar, usuario='paqueradejere'):
     """[(artista, título, ts)] de las canciones favoritas (loved) en Last.fm."""
     f = raiz / '.cache' / 'tumtumpa' / 'favoritas.json'
     if sin_copiar and f.exists():
         return json.loads(f.read_text())
-    key = lastfm_key(host)
-    if not key:
-        print('  · sin API key de Last.fm: las altas en Mix usan solo la primera escucha', file=sys.stderr)
-        return json.loads(f.read_text()) if f.exists() else []
     out, page, pages = [], 1, 1
     while page <= pages:
         q = urllib.parse.urlencode({'method': 'user.getlovedtracks', 'user': usuario, 'limit': 1000,
-                                    'page': page, 'api_key': key, 'format': 'json'})
-        req = urllib.request.Request('https://ws.audioscrobbler.com/2.0/?' + q, headers={'User-Agent': UA})
+                                    'page': page, 'api_key': LASTFM_KEY, 'format': 'json'})
+        req = urllib.request.Request(LASTFM_URL + '?' + q, headers={'User-Agent': UA})
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=120) as r:
                 d = json.load(r)['lovedtracks']
         except (urllib.error.URLError, TimeoutError, KeyError, ValueError) as e:
             print(f'  · favoritas de Last.fm: {e}', file=sys.stderr)
@@ -321,14 +310,11 @@ def tipo(data):
 
 
 def lastfm_portada(artist, album):
-    key = os.environ.get('LASTFM_API_KEY')
-    if not key:
-        return b''
     q = urllib.parse.urlencode({'method': 'album.getinfo', 'artist': artist, 'album': album,
-                                'autocorrect': 1, 'api_key': key, 'format': 'json'})
+                                'autocorrect': 1, 'api_key': LASTFM_KEY, 'format': 'json'})
     try:
-        req = urllib.request.Request('https://ws.audioscrobbler.com/2.0/?' + q, headers={'User-Agent': UA})
-        with urllib.request.urlopen(req, timeout=30) as r:
+        req = urllib.request.Request(LASTFM_URL + '?' + q, headers={'User-Agent': UA})
+        with urllib.request.urlopen(req, timeout=60) as r:
             d = json.load(r)
     except urllib.error.HTTPError as e:
         d = {}
@@ -337,6 +323,9 @@ def lastfm_portada(artist, album):
     except (urllib.error.URLError, TimeoutError, ValueError):
         return b''
     url = next((i['#text'] for i in d.get('album', {}).get('image', []) if i.get('size') == 'extralarge'), '')
+    if 'coverartarchive.org/' in url:  # lo que devuelve lastfm-compat
+        data = bajar(url.replace('http://', 'https://', 1))
+        return data if tipo(data) else b''
     m = re.search(r'/([0-9a-f]{32})\.(\w+)$', url)
     if not m or m.group(1) == LASTFM_SIN_PORTADA:
         return b''
