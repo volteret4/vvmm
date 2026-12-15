@@ -167,6 +167,12 @@
   "fecha": "2026-11-15",
   "tipo": "ninguno"
  },
+ "andy stott|2 part screw": {
+  "fecha": "2026-12-15",
+  "fuente": "busqueda",
+  "id": "JuYTZL6Ca0g",
+  "tipo": "yt_video"
+ },
  "andy stott|never the right time": {
   "fecha": "2026-11-15",
   "fuente": "busqueda",
@@ -1037,6 +1043,12 @@
   "id": "PLUp29YHNRjYXSd27uPQpUQLpfmP6lEwUb",
   "tipo": "yt_playlist"
  },
+ "gabriels|angels queens": {
+  "fecha": "2026-12-15",
+  "fuente": "busqueda",
+  "id": "PLWX0mJtyf2cdR355ONYHQvjK_0CDGqcyJ",
+  "tipo": "yt_playlist"
+ },
  "gal costa|profana": {
   "fecha": "2026-11-15",
   "fuente": "busqueda",
@@ -1123,6 +1135,12 @@
   "fecha": "2026-11-15",
   "fuente": "music-fuzzy",
   "id": 3089755547,
+  "tipo": "bandcamp"
+ },
+ "grand river|temporary": {
+  "fecha": "2026-12-15",
+  "fuente": "music-fuzzy",
+  "id": 3895631438,
   "tipo": "bandcamp"
  },
  "greta van fleet|palace for the people": {
@@ -1719,6 +1737,12 @@
   "id": 1203684597,
   "tipo": "bandcamp"
  },
+ "los punsetes|un rio de angustia desbocada": {
+  "fecha": "2026-12-15",
+  "fuente": "busqueda",
+  "id": "PLBatWO7_99dE",
+  "tipo": "yt_playlist"
+ },
  "love and kisses|love and kisses": {
   "fecha": "2026-11-15",
   "fuente": "busqueda",
@@ -1964,6 +1988,12 @@
   "fuente": "busqueda",
   "id": "PLFaK21Va8pz29plKdTlygGwKRfS9BHTjy",
   "tipo": "yt_playlist"
+ },
+ "monophonics|in your brain": {
+  "fecha": "2026-12-15",
+  "fuente": "music-fuzzy",
+  "id": 2848875523,
+  "tipo": "bandcamp"
  },
  "monophonics|it s only us": {
   "fecha": "2026-11-15",
@@ -3144,6 +3174,12 @@
  "waylon jennings|the taker tulsa honky tonk heroes": {
   "fecha": "2026-11-15",
   "tipo": "ninguno"
+ },
+ "westbam|we ll never stop living this way": {
+  "fecha": "2026-12-15",
+  "fuente": "busqueda",
+  "id": "PLASCQv-bEgAjF1NjRi4tgbtWUqn_R5jxP",
+  "tipo": "yt_playlist"
  },
  "we|as is": {
   "fecha": "2026-11-15",
