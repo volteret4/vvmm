@@ -301,6 +301,12 @@
   "id": 3626330085,
   "tipo": "bandcamp"
  },
+ "beau wanzer|beau wanzer": {
+  "fecha": "2026-12-22",
+  "fuente": "busqueda",
+  "id": "PLHRaZtklHJUoD5jd7gNnT449-BnmZzUDx",
+  "tipo": "yt_playlist"
+ },
  "beggar co|monument": {
   "fecha": "2026-11-15",
   "tipo": "ninguno"
@@ -753,6 +759,12 @@
   "id": 3538287313,
   "tipo": "bandcamp"
  },
+ "ecco2k|echo": {
+  "fecha": "2026-12-22",
+  "fuente": "music-fuzzy",
+  "id": 1032618175,
+  "tipo": "bandcamp"
+ },
  "efdemin|mirror phase ep": {
   "fecha": "2026-11-15",
   "tipo": "ninguno"
@@ -947,6 +959,12 @@
   "id": "PLqDGvd-6tzUvkp8hUhWcykYEQYwjeuhVg",
   "tipo": "yt_playlist"
  },
+ "flesh field|strain": {
+  "fecha": "2026-12-22",
+  "fuente": "busqueda",
+  "id": "PLi9GfJrs8m1oRSdcubuCJf0USf8JBPDpq",
+  "tipo": "yt_playlist"
+ },
  "flesh field|voice of reason": {
   "fecha": "2026-11-15",
   "fuente": "musicbrainz (búsqueda)",
@@ -1076,6 +1094,12 @@
   "fuente": "busqueda",
   "id": "PLDxZHrwbOqrqQO12oBcCATBkzdwd8Qbnm",
   "tipo": "yt_playlist"
+ },
+ "genesis owusu|redstar wu the worldwide scourge": {
+  "fecha": "2026-12-22",
+  "fuente": "music-fuzzy",
+  "id": 2758842157,
+  "tipo": "bandcamp"
  },
  "genesis owusu|smiling with no teeth": {
   "fecha": "2026-11-15",
@@ -1469,6 +1493,12 @@
   "fecha": "2026-11-15",
   "tipo": "ninguno"
  },
+ "kettel|dubio": {
+  "fecha": "2026-12-22",
+  "fuente": "music-fuzzy",
+  "id": 3470492262,
+  "tipo": "bandcamp"
+ },
  "kettel|myam james 2": {
   "fecha": "2026-12-07",
   "fuente": "music-fuzzy",
@@ -1857,6 +1887,14 @@
   "id": "PLOVXtjGAcrgIeQBVwDYNIpxa9FSXUN3DV",
   "tipo": "yt_playlist"
  },
+ "maps|ep1 colours remixed time loss": {
+  "fecha": "2026-12-22",
+  "tipo": "ninguno"
+ },
+ "maps|ep3 colours remixed time loss": {
+  "fecha": "2026-12-22",
+  "tipo": "ninguno"
+ },
  "maps|turning the mind": {
   "fecha": "2026-11-15",
   "fuente": "busqueda",
@@ -1999,6 +2037,12 @@
   "fecha": "2026-11-15",
   "fuente": "music-fuzzy",
   "id": 4192465494,
+  "tipo": "bandcamp"
+ },
+ "monophonics|sound of sinning": {
+  "fecha": "2026-12-22",
+  "fuente": "music-fuzzy",
+  "id": 4153531149,
   "tipo": "bandcamp"
  },
  "mono|snowdrop": {
@@ -3252,6 +3296,12 @@
   "fuente": "musicbrainz (búsqueda)",
   "id": 1474243603,
   "tipo": "bandcamp"
+ },
+ "yello|time lab": {
+  "fecha": "2026-12-22",
+  "fuente": "busqueda",
+  "id": "PLNIii3b7yHmQ",
+  "tipo": "yt_playlist"
  },
  "yes|fragile": {
   "fecha": "2026-11-16",
