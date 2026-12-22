@@ -167,6 +167,12 @@
   "fecha": "2026-11-15",
   "tipo": "ninguno"
  },
+ "andy stott|2 part screw": {
+  "fecha": "2026-12-15",
+  "fuente": "busqueda",
+  "id": "JuYTZL6Ca0g",
+  "tipo": "yt_video"
+ },
  "andy stott|never the right time": {
   "fecha": "2026-11-15",
   "fuente": "busqueda",
@@ -295,6 +301,12 @@
   "id": 3626330085,
   "tipo": "bandcamp"
  },
+ "beau wanzer|beau wanzer": {
+  "fecha": "2026-12-22",
+  "fuente": "busqueda",
+  "id": "PLHRaZtklHJUoD5jd7gNnT449-BnmZzUDx",
+  "tipo": "yt_playlist"
+ },
  "beggar co|monument": {
   "fecha": "2026-11-15",
   "tipo": "ninguno"
@@ -371,6 +383,12 @@
   "fecha": "2026-11-15",
   "fuente": "musicbrainz (otra edición)",
   "id": 1107540496,
+  "tipo": "bandcamp"
+ },
+ "boris brejcha|die maschinen sind gestrandet": {
+  "fecha": "2026-12-09",
+  "fuente": "music-fuzzy",
+  "id": 1501956309,
   "tipo": "bandcamp"
  },
  "boscoe|boscoe": {
@@ -741,6 +759,12 @@
   "id": 3538287313,
   "tipo": "bandcamp"
  },
+ "ecco2k|echo": {
+  "fecha": "2026-12-22",
+  "fuente": "music-fuzzy",
+  "id": 1032618175,
+  "tipo": "bandcamp"
+ },
  "efdemin|mirror phase ep": {
   "fecha": "2026-11-15",
   "tipo": "ninguno"
@@ -889,6 +913,10 @@
   "id": "PLDhwQzjySqffBimhrBgQHLdCtZKckm6Zg",
   "tipo": "yt_playlist"
  },
+ "eris drew|devotion ep": {
+  "fecha": "2026-12-09",
+  "tipo": "ninguno"
+ },
  "errorsmith|superlative fatigue": {
   "fecha": "2026-11-15",
   "fuente": "musicbrainz (otra edición)",
@@ -929,6 +957,12 @@
   "fecha": "2026-11-15",
   "fuente": "busqueda",
   "id": "PLqDGvd-6tzUvkp8hUhWcykYEQYwjeuhVg",
+  "tipo": "yt_playlist"
+ },
+ "flesh field|strain": {
+  "fecha": "2026-12-22",
+  "fuente": "busqueda",
+  "id": "PLi9GfJrs8m1oRSdcubuCJf0USf8JBPDpq",
   "tipo": "yt_playlist"
  },
  "flesh field|voice of reason": {
@@ -1027,6 +1061,12 @@
   "id": "PLUp29YHNRjYXSd27uPQpUQLpfmP6lEwUb",
   "tipo": "yt_playlist"
  },
+ "gabriels|angels queens": {
+  "fecha": "2026-12-15",
+  "fuente": "busqueda",
+  "id": "PLWX0mJtyf2cdR355ONYHQvjK_0CDGqcyJ",
+  "tipo": "yt_playlist"
+ },
  "gal costa|profana": {
   "fecha": "2026-11-15",
   "fuente": "busqueda",
@@ -1054,6 +1094,12 @@
   "fuente": "busqueda",
   "id": "PLDxZHrwbOqrqQO12oBcCATBkzdwd8Qbnm",
   "tipo": "yt_playlist"
+ },
+ "genesis owusu|redstar wu the worldwide scourge": {
+  "fecha": "2026-12-22",
+  "fuente": "music-fuzzy",
+  "id": 2758842157,
+  "tipo": "bandcamp"
  },
  "genesis owusu|smiling with no teeth": {
   "fecha": "2026-11-15",
@@ -1113,6 +1159,12 @@
   "fecha": "2026-11-15",
   "fuente": "music-fuzzy",
   "id": 3089755547,
+  "tipo": "bandcamp"
+ },
+ "grand river|temporary": {
+  "fecha": "2026-12-15",
+  "fuente": "music-fuzzy",
+  "id": 3895631438,
   "tipo": "bandcamp"
  },
  "greta van fleet|palace for the people": {
@@ -1441,6 +1493,12 @@
   "fecha": "2026-11-15",
   "tipo": "ninguno"
  },
+ "kettel|dubio": {
+  "fecha": "2026-12-22",
+  "fuente": "music-fuzzy",
+  "id": 3470492262,
+  "tipo": "bandcamp"
+ },
  "kettel|myam james 2": {
   "fecha": "2026-12-07",
   "fuente": "music-fuzzy",
@@ -1709,6 +1767,12 @@
   "id": 1203684597,
   "tipo": "bandcamp"
  },
+ "los punsetes|un rio de angustia desbocada": {
+  "fecha": "2026-12-15",
+  "fuente": "busqueda",
+  "id": "PLBatWO7_99dE",
+  "tipo": "yt_playlist"
+ },
  "love and kisses|love and kisses": {
   "fecha": "2026-11-15",
   "fuente": "busqueda",
@@ -1822,6 +1886,14 @@
   "fuente": "busqueda",
   "id": "PLOVXtjGAcrgIeQBVwDYNIpxa9FSXUN3DV",
   "tipo": "yt_playlist"
+ },
+ "maps|ep1 colours remixed time loss": {
+  "fecha": "2026-12-22",
+  "tipo": "ninguno"
+ },
+ "maps|ep3 colours remixed time loss": {
+  "fecha": "2026-12-22",
+  "tipo": "ninguno"
  },
  "maps|turning the mind": {
   "fecha": "2026-11-15",
@@ -1955,10 +2027,22 @@
   "id": "PLFaK21Va8pz29plKdTlygGwKRfS9BHTjy",
   "tipo": "yt_playlist"
  },
+ "monophonics|in your brain": {
+  "fecha": "2026-12-15",
+  "fuente": "music-fuzzy",
+  "id": 2848875523,
+  "tipo": "bandcamp"
+ },
  "monophonics|it s only us": {
   "fecha": "2026-11-15",
   "fuente": "music-fuzzy",
   "id": 4192465494,
+  "tipo": "bandcamp"
+ },
+ "monophonics|sound of sinning": {
+  "fecha": "2026-12-22",
+  "fuente": "music-fuzzy",
+  "id": 4153531149,
   "tipo": "bandcamp"
  },
  "mono|snowdrop": {
@@ -3135,6 +3219,12 @@
   "fecha": "2026-11-15",
   "tipo": "ninguno"
  },
+ "westbam|we ll never stop living this way": {
+  "fecha": "2026-12-15",
+  "fuente": "busqueda",
+  "id": "PLASCQv-bEgAjF1NjRi4tgbtWUqn_R5jxP",
+  "tipo": "yt_playlist"
+ },
  "we|as is": {
   "fecha": "2026-11-15",
   "fuente": "busqueda",
@@ -3206,6 +3296,12 @@
   "fuente": "musicbrainz (búsqueda)",
   "id": 1474243603,
   "tipo": "bandcamp"
+ },
+ "yello|time lab": {
+  "fecha": "2026-12-22",
+  "fuente": "busqueda",
+  "id": "PLNIii3b7yHmQ",
+  "tipo": "yt_playlist"
  },
  "yes|fragile": {
   "fecha": "2026-11-16",

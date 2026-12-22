@@ -17,7 +17,7 @@ mix: 1
 
 **Escuchas:** 7
 
-**Puesto:** 12 de 17
+**Puesto:** 12 de 19
 
 **Canciones distintas:** 7
 

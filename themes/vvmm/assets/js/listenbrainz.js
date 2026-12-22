@@ -17,7 +17,6 @@
 
   var API = 'https://api.listenbrainz.org/1/user/';
   var LB = 'https://listenbrainz.org/';
-  var rtf = new Intl.RelativeTimeFormat('es', { numeric: 'auto', style: 'short' });
   var nf = new Intl.NumberFormat('es-ES');
   var indices = {};
 
@@ -31,14 +30,30 @@
       .replace(/\s*[\(\[][^\)\]]*(edition|deluxe|remaster|reissue|edición|version)[^\)\]]*[\)\]]/g, '')
       .replace(/[^a-z0-9]+/g, ' ').trim();
   }
+  // Fecha de una escucha, por días del calendario del visitante (no por horas redondeadas,
+  // que llamaban «ayer» a lo de anteayer por la noche): «hace 5 min», «hace 3 h» (solo
+  // hoy y hasta 6 h), «hoy, 9:15», «ayer, 21:12», «lun, 21:12» (esta semana), «2 dic» y
+  // «2 dic 2025».
+  var fHora = new Intl.DateTimeFormat('es-ES', { hour: 'numeric', minute: '2-digit' });
+  var fSemana = new Intl.DateTimeFormat('es-ES', { weekday: 'short' });
+  var fDia = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short' });
+  var fDiaAnyo = new Intl.DateTimeFormat('es-ES', { day: 'numeric', month: 'short', year: 'numeric' });
+  function diasAtras(d, hoy) {
+    var a = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var b = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
+    return Math.round((b - a) / 864e5); // round: los días de cambio de hora tienen 23 o 25 h
+  }
   function hace(ts) {
-    var s = Math.round(ts - Date.now() / 1000);
-    var a = Math.abs(s);
-    if (a < 60) return 'ahora';
-    if (a < 3600) return rtf.format(Math.round(s / 60), 'minute');
-    if (a < 86400) return rtf.format(Math.round(s / 3600), 'hour');
-    if (a < 86400 * 7) return rtf.format(Math.round(s / 86400), 'day');
-    return new Date(ts * 1000).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' });
+    var ahora = new Date(), d = new Date(ts * 1000);
+    var s = Math.round(ahora / 1000 - ts);
+    if (s < 60) return 'ahora';
+    if (s < 3600) return 'hace ' + Math.floor(s / 60) + ' min';
+    var dias = diasAtras(d, ahora);
+    if (s < 6 * 3600 && dias === 0) return 'hace ' + Math.floor(s / 3600) + ' h';
+    if (dias === 0) return 'hoy, ' + fHora.format(d);
+    if (dias === 1) return 'ayer, ' + fHora.format(d);
+    if (dias < 7) return fSemana.format(d).replace('.', '') + ', ' + fHora.format(d);
+    return (d.getFullYear() === ahora.getFullYear() ? fDia : fDiaAnyo).format(d).replace('.', '');
   }
   function fecha(ts) {
     return new Date(ts * 1000).toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' });

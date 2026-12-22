@@ -15,7 +15,7 @@ nuevo_album: true
 
 **Escuchas:** 8
 
-**Puesto:** 9 de 17
+**Puesto:** 9 de 19
 
 **Canciones distintas:** 8
 

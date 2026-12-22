@@ -1,24 +1,23 @@
 ---
 title: "Sob Story - Doghouse"
-date: 2026-12-06T23:58:44+01:00
+date: 2026-12-20T23:58:48+01:00
 artist: "Sob Story"
 album: "Doghouse"
-escuchas: 4
-puesto: 16
-semana: "2026-W49"
+escuchas: 5
+puesto: 12
+semana: "2026-W51"
 clave: "sob story|doghouse"
-nuevo_artista: true
-nuevo_album: true
+mix: 1
 ---
 [![lastfm](../links/svg/lastfm.png (lastfm))](https://www.last.fm/music/Sob+Story/Doghouse)
 
-**Primera vez:** primera semana escuchando a este artista
+**Escuchas:** 5
 
-**Escuchas:** 4
+**Puesto:** 12 de 15
 
-**Puesto:** 16 de 17
+**Canciones distintas:** 5
 
-**Canciones distintas:** 4
+**En Mix:** ♥ 1 canción
 
 **Género:** Techno
 
@@ -30,7 +29,8 @@ nuevo_album: true
 
 | Canción | Escuchas |
 |---------|---------:|
-| Doghouse | 1 |
+| Doghouse ♥ | 1 |
+| Doghouse (ANFS Remix) ♥ | 1 |
 | Grip Filth | 1 |
 | Grip Filth (Harsh Mentor Remix) | 1 |
 | Linings of the Sublime | 1 |

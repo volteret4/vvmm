@@ -27,8 +27,10 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from enlaces import SECTIONS, artist_album  # noqa: E402
 from bandcamp_ids import ALBUM_URL, db_urls, key, DB  # noqa: E402
 from bandcamp_verificar import same  # noqa: E402
+import os
+MB_WS = os.environ.get("MB_BASE_URL", "http://127.0.0.1:8800/ws/2")  # mb_proxy (~/gits/pollo/mb_proxy)
 
-WS = 'https://musicbrainz.org/ws/2/'
+WS = MB_WS + '/'
 UA = 'vvmm-blog/1.0 ( https://github.com/volteret4/vvmm )'
 MB_RELEASE = re.compile(r'musicbrainz\.org/release/([0-9a-f-]{36})')
 BC_ALBUM = re.compile(r'^https?://[\w.-]+\.bandcamp\.com/album/[\w-]+')

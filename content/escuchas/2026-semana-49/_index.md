@@ -6,10 +6,10 @@ semana: 49
 desde: 2026-11-30
 hasta: 2026-12-06
 rango: "30 nov – 6 dic 2026"
-scrobbles: 201
-nuevos_artistas: 10
-nuevos_albumes: 14
-mix: 6
+scrobbles: 212
+nuevos_artistas: 12
+nuevos_albumes: 16
+mix: 8
 novedades: 2
 completa: true
 ---
