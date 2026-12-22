@@ -47,8 +47,9 @@ TRALBUM = re.compile(r'data-tralbum="([^"]+)"')
 PAGE_PROPS = re.compile(r'name="bc-page-properties"\s+content="([^"]+)"')
 PAUSA_BANDCAMP = 3
 _ultima = [0.0]
+_mb_fallos = [0]   # fallos pasajeros seguidos de MusicBrainz; con 3 no se le pregunta más
 
-from escuchas import EDICION, clave_disco  # noqa: E402
+from escuchas import EDICION, clave_disco, motivo, pasajero  # noqa: E402
 
 
 def posts():
@@ -128,11 +129,18 @@ def buscar_titulo(artist, album, mbid, bc_mfuzz, clave, con_youtube):
     if clave in bc_mfuzz:
         return {'tipo': 'bandcamp', 'id': bc_mfuzz[clave], 'fuente': 'music-fuzzy'}
     texto = f'https://musicbrainz.org/release/{mbid}' if mbid else ''
-    try:
-        url, como = mb_bandcamp(texto, artist, album)
-    except (urllib.error.URLError, TimeoutError, ValueError) as e:
-        print(f'  · MusicBrainz: {e}', file=sys.stderr)
-        url, como = None, None
+    url, como, sin_mb = None, None, _mb_fallos[0] >= 3
+    if not sin_mb:
+        try:
+            url, como = mb_bandcamp(texto, artist, album)
+            _mb_fallos[0] = 0
+        except (OSError, ValueError) as e:
+            if pasajero(e):
+                sin_mb = True
+                _mb_fallos[0] += 1
+                print(f'  · MusicBrainz no responde ({motivo(e)})')
+            else:
+                print(f'  · MusicBrainz: {e}', file=sys.stderr)
     if url:
         info = pagina_bandcamp(url)
         if es_el_disco(info, artist, album):
@@ -145,6 +153,8 @@ def buscar_titulo(artist, album, mbid, bc_mfuzz, clave, con_youtube):
             return None  # error pasajero: no se apunta como «sin reproductor»
         if r:
             return r
+    if sin_mb:
+        return None  # no se apunta como «sin reproductor»: se busca otra vez en la próxima ejecución
     return {'tipo': 'ninguno'}
 
 
@@ -181,6 +191,7 @@ def main():
     for i, (clave, artist, album, mbid) in enumerate(pendientes, 1):
         r = buscar(artist, album, mbid, bc_mfuzz, clave, not a.sin_youtube)
         if r is None:
+            print(f'[{i}/{len(pendientes)}] {"pendiente":11} {artist} - {album}', flush=True)
             continue
         r['fecha'] = hoy.isoformat()
         datos[clave] = r
