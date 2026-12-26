@@ -10,15 +10,16 @@ Cada semana (ISO, de lunes a domingo, hora de Madrid) es una página
 content/escuchas/AAAA-semana-SS/ y cada álbum escuchado esa semana es un post dentro
 de ella, ordenados por número de escuchas. Las portadas (500 px) se guardan en
 assets/escuchas-portadas/, una sola vez por disco aunque se repita en varias semanas:
-primero Cover Art Archive con el MBID y, si no hay, album.getInfo de Last.fm (solo si
-está LASTFM_API_KEY). Los discos sin portada se recuerdan en .cache/ y no se vuelven a
-buscar (--rebuscar para repetirlos).
+primero Cover Art Archive con el MBID y, si no hay, album.getInfo de lastfm-compat. Los
+discos sin portada se recuerdan en .cache/ y no se vuelven a buscar (--rebuscar para
+repetirlos). Si el servicio no responde, no se recuerdan: la semana se apunta en
+.cache/escuchas-pendientes.json y --ultima la vuelve a generar.
 
 Regenerar una semana borra y vuelve a escribir solo la carpeta de esa semana.
 
 Uso:
   python3 -I scripts/escuchas.py --anio 2026          todas las semanas cerradas de 2026
-  python3 -I scripts/escuchas.py --ultima             la última semana cerrada
+  python3 -I scripts/escuchas.py --ultima             la última semana cerrada (y las pendientes de portadas)
   python3 -I scripts/escuchas.py --semana 2026-W45    una semana concreta (repetible)
 Opciones:
   --min N            escuchas mínimas para que un álbum entre (por defecto 3)
@@ -192,6 +193,39 @@ def lastfm_key(host):
     return r.stdout.strip()
 
 
+# MetaBrainz (ListenBrainz, MusicBrainz, Cover Art Archive) deja de responder a ratos, a veces horas.
+# La copia de favoritas es de la semana anterior: hasta FAVORITAS_DIAS se usa sin avisar de error.
+FAVORITAS_DIAS = 15
+
+
+def pasajero(e):
+    """¿Es un fallo de red o del servidor (5xx, 429), que se arregla solo?"""
+    if isinstance(e, urllib.error.HTTPError):
+        return e.code >= 500 or e.code == 429
+    return isinstance(e, OSError)   # URLError, TimeoutError, ConnectionError
+
+
+def motivo(e):
+    """Texto de un fallo pasajero sin «error» ni «errno», que harían saltar el ⚠️ de tg_run."""
+    if isinstance(e, urllib.error.HTTPError):
+        return f'HTTP {e.code}'
+    r = getattr(e, 'reason', e)
+    return getattr(r, 'strerror', None) or str(r)
+
+
+def favoritas_guardadas(f, e):
+    """La última copia de las favoritas; solo es un error si no hay, es vieja o el fallo no es pasajero."""
+    if not f.exists():
+        print(f'  · error: favoritas sin respuesta y sin copia guardada: {e}', file=sys.stderr)
+        return []
+    dias = (time.time() - f.stat().st_mtime) / 86400
+    if pasajero(e) and dias <= FAVORITAS_DIAS:
+        print(f'  · favoritas: lastfm-compat no responde ({motivo(e)}); se usa la copia de hace {dias:.0f} días')
+    else:
+        print(f'  · error en favoritas (copia de hace {dias:.0f} días): {e}', file=sys.stderr)
+    return json.loads(f.read_text())
+
+
 def favoritas(raiz, host, sin_copiar, usuario='paqueradejere'):
     """[(artista, título, ts)] de las canciones favoritas (loved): las de ListenBrainz, vía lastfm-compat."""
     f = raiz / '.cache' / 'tumtumpa' / 'favoritas.json'
@@ -206,9 +240,8 @@ def favoritas(raiz, host, sin_copiar, usuario='paqueradejere'):
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
                 d = json.load(r)['lovedtracks']
-        except (urllib.error.URLError, TimeoutError, KeyError, ValueError) as e:
-            print(f'  · favoritas de Last.fm: {e}', file=sys.stderr)
-            return json.loads(f.read_text()) if f.exists() else []
+        except (OSError, KeyError, ValueError) as e:
+            return favoritas_guardadas(f, e)
         pages = int(d['@attr']['totalPages'])
         out += [(t['artist']['name'], t['name'], int(t['date']['uts'])) for t in d['track'] if t.get('date')]
         page += 1
@@ -310,7 +343,7 @@ def bajar(url):
         except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
             err = e
         time.sleep(3 * (intento + 1))
-    print(f'  · {url}: {err}', file=sys.stderr)
+    print(f'  · {url}: no responde ({motivo(err)})')
     raise Temporal(url)
 
 
@@ -328,14 +361,15 @@ def lastfm_portada(artist, album):
                                 'autocorrect': 1, 'api_key': key, 'format': 'json'})
     try:
         req = urllib.request.Request(LASTFM_API + '?' + q, headers={'User-Agent': UA})
-        with urllib.request.urlopen(req, timeout=30) as r:
+        with urllib.request.urlopen(req, timeout=120) as r:   # puede esperar turno en mb_proxy
             d = json.load(r)
-    except urllib.error.HTTPError as e:
+    except (OSError, ValueError) as e:
+        if pasajero(e):
+            print(f'  · album.getinfo {artist} - {album}: no responde ({motivo(e)})')
+            raise Temporal(album) from e
         d = {}
-        if e.code != 404:
+        if getattr(e, 'code', 0) != 404:
             print(f'  · album.getinfo {artist} - {album}: {e}', file=sys.stderr)
-    except (urllib.error.URLError, TimeoutError, ValueError):
-        return b''
     url = next((i['#text'] for i in d.get('album', {}).get('image', []) if i.get('size') == 'extralarge'), '')
     m = re.search(r'/([0-9a-f]{32})\.(\w+)$', url)
     if url and not m:
@@ -355,6 +389,8 @@ class Portadas:
     def __init__(self, raiz, rebuscar):
         self.dir = raiz / 'assets' / PORTADAS
         self.memo_f = raiz / '.cache' / 'escuchas-sin-portada.json'
+        self.seguidos = 0       # fallos pasajeros seguidos
+        self.pendientes = 0     # discos sin buscar por esos fallos (los cuenta main() por semana)
         self.memo = set() if rebuscar or not self.memo_f.exists() else set(json.loads(self.memo_f.read_text()))
 
     def get(self, artist, album, mbid):
@@ -365,12 +401,18 @@ class Portadas:
                 return f'{clave}.{ext}'
         if clave in self.memo:
             return ''
+        if self.seguidos >= 3:   # el servicio está caído: no esperar a que falle en cada disco
+            self.pendientes += 1
+            return ''
         try:
             data = bajar(f'https://coverartarchive.org/release/{mbid}/front-500') if mbid else b''
             if not tipo(data):
                 data = lastfm_portada(artist, album)
         except Temporal:
+            self.seguidos += 1
+            self.pendientes += 1
             return ''  # se reintentará en la próxima ejecución
+        self.seguidos = 0
         if not tipo(data):
             self.memo.add(clave)
             self.memo_f.write_text(json.dumps(sorted(self.memo)))
@@ -621,6 +663,25 @@ def limpiar(raiz):
         print(f'{len(sobran)} portadas sin uso borradas')
 
 
+INTENTOS_PORTADAS = 4
+
+
+def anotar_pendientes(f, pendientes, semanas, faltan):
+    """Apunta las semanas a las que les faltan portadas porque el servicio no respondía."""
+    for s in semanas:
+        if not faltan[s]:
+            pendientes.pop(s, None)
+            continue
+        n = pendientes[s] = pendientes.get(s, 0) + 1
+        if n >= INTENTOS_PORTADAS:
+            print(f'  · error: {s}: {faltan[s]} portadas sin buscar tras {n} intentos; no se reintenta más',
+                  file=sys.stderr)
+            del pendientes[s]
+        else:
+            print(f'{s}: {faltan[s]} portadas pendientes; se reintentan con el próximo --ultima')
+    f.write_text(json.dumps(pendientes, indent=1, sort_keys=True) + '\n')
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     g = p.add_mutually_exclusive_group(required=True)
@@ -655,6 +716,13 @@ def main():
             semanas.append((a.anio, s))
 
     raiz = a.raiz.resolve()
+    pend_f = raiz / '.cache' / 'escuchas-pendientes.json'
+    pendientes = json.loads(pend_f.read_text()) if pend_f.exists() else {}
+    if a.ultima:
+        for s in sorted(pendientes):
+            par = (int(s[:4]), int(s[6:]))
+            if par not in semanas:
+                semanas.append(par)
     db, ultimo = bases(raiz, a.host, a.sin_copiar)
     primera = primeras(db)
     enmix = mix(raiz, a.host, a.sin_copiar)
@@ -663,8 +731,12 @@ def main():
         sec.parent.mkdir(parents=True, exist_ok=True)
         sec.write_text('---\ntitle: "escuchas"\n---\n')
     portadas = Portadas(raiz, a.rebuscar)
+    faltan = {}
     for anio, s in semanas:
+        antes = portadas.pendientes
         semana(raiz, db, primera, enmix, anio, s, a.min, a.max, portadas)
+        faltan[f'{anio}-W{s:02d}'] = portadas.pendientes - antes
+    anotar_pendientes(pend_f, pendientes, list(faltan), faltan)
     limpiar(raiz)
     estadisticas(raiz, db, a.host, a.sin_copiar)
 

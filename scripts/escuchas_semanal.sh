@@ -1,5 +1,5 @@
 #!/bin/bash
-# Cron semanal en pepecono (lunes): genera la semana de escuchas recién cerrada y la publica.
+# Cron semanal en pepecono (martes): genera la semana de escuchas recién cerrada y la publica.
 # Lee los scrobbles en local (--host local), hace commit solo de content/escuchas,
 # assets/escuchas-portadas y data/escuchas_stats.json data/reproductor_escuchas.json, y hace push con la clave de GitHub de pepecono; el push
 # lanza el workflow de GitHub Pages.
