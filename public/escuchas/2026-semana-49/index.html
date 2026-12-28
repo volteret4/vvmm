@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Semana 49 de 2026 · vvmm</title>
+  <meta name="description" content="Semana 49 de 2026">
+  <link rel="icon" href="/favicon.png">
+  
+  <link rel="stylesheet" href="/css/vvmm.min.07b93b76113fd6e7ea9c0bac5e23401019999234250566e334f47fadecb73c1e.css">
+  <link rel="alternate" type="application/rss+xml" href="/escuchas/2026-semana-49/index.xml" title="vvmm">
+  <meta property="og:url" content="/escuchas/2026-semana-49/">
+	<meta property="og:site_name" content="vvmm">
+	<meta property="og:title" content="Semana 49 de 2026">
+	<meta property="og:description" content="descubrimientos sonoros">
+	<meta property="og:locale" content="es_ES">
+	<meta property="og:type" content="website">
+
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="5d84fd6c-0760-4a0c-a2d0-ffabb82179f5"></script>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="/">
+      <img src="/avatar.jpg" alt="">
+      <span><b>vvmm</b><small>descubrimientos sonoros</small></span>
+    </a>
+    <nav>
+      
+<button type="button" class="lupa" id="lupa" aria-label="Buscar" title="Buscar (/)">
+  <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+</button>
+<dialog class="buscador" id="buscador" aria-label="Buscar">
+  <form method="dialog" class="bq">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+    <input type="search" id="bq" placeholder="artista, disco o género…" autocomplete="off" spellcheck="false">
+    <button value="x" aria-label="Cerrar">esc</button>
+  </form>
+  <div class="bres" id="bres"></div>
+</dialog>
+<script>
+(function () {
+  var dlg = document.getElementById('buscador'), q = document.getElementById('bq'), res = document.getElementById('bres');
+  var idx = null, sel = 0, items = [];
+  var NOMBRE = { g: 'géneros', d: 'discos', c: 'colección' };
+  function norm(s) { return (s || '').toString().normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase(); }
+  function esc(s) { return (s || '').toString().replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function load() {
+    if (idx) return Promise.resolve(idx);
+    return fetch('\/index.json').then(function (r) { return r.json(); }).then(function (d) {
+      idx = d.map(function (x) { x.k = norm([x.a, x.b, (x.g || []).join(' ')].join(' ')); x.kn = norm(x.b); x.ka = norm(x.a); return x; });
+      return idx;
+    });
+  }
+  
+  function gen(g, words) {
+    var hit = g.filter(function (x) { return words.some(function (w) { return norm(x).indexOf(w) >= 0; }); });
+    return hit.concat(g.filter(function (x) { return hit.indexOf(x) < 0; })).slice(0, 3);
+  }
+  function open() { dlg.showModal(); q.select(); load().then(render); }
+  function render() {
+    var words = norm(q.value).split(/\s+/).filter(Boolean);
+    if (!idx) return;
+    if (!words.length) { res.innerHTML = '<p class="bvacio">Escribe para buscar en discos, colección y géneros.</p>'; items = []; return; }
+    var grupos = { g: [], d: [], c: [] };
+    idx.forEach(function (x) {
+      if (!words.every(function (w) { return x.k.indexOf(w) >= 0; })) return;
+      var full = words.join(' ');
+      x.p = (x.kn === full ? 0 : x.kn.indexOf(full) === 0 || x.ka.indexOf(full) === 0 ? 1 : 2) - (x.n ? Math.min(x.n, 50) / 100 : 0);
+      grupos[x.s].push(x);
+    });
+    var html = '';
+    ['g', 'd', 'c'].forEach(function (s) {
+      var l = grupos[s].sort(function (a, b) { return a.p - b.p; });
+      if (!l.length) return;
+      var max = s === 'g' ? 12 : 30;
+      html += '<h3>' + NOMBRE[s] + ' <small>' + l.length + '</small></h3>';
+      if (s === 'g') {
+        html += '<div class="bgen">' + l.slice(0, max).map(function (x) { return '<a href="' + x.u + '">' + esc(x.b) + '<sup>' + x.n + '</sup></a>'; }).join('') + '</div>';
+      } else {
+        html += '<ul>' + l.slice(0, max).map(function (x) {
+          return '<li><a href="' + x.u + '">' + (x.i ? '<img src="' + x.i + '" alt="" loading="lazy">' : '<span class="bnoc"></span>') +
+            '<span><b>' + esc(x.b) + '</b><i>' + esc(x.a) + (x.g && x.g.length ? ' · ' + esc(gen(x.g, words).join(', ')) : '') + '</i></span></a></li>';
+        }).join('') + '</ul>';
+        if (l.length > max) html += '<p class="bmas">y ' + (l.length - max) + ' más…</p>';
+      }
+    });
+    res.innerHTML = html || '<p class="bvacio">Nada para «' + esc(q.value) + '».</p>';
+    items = Array.prototype.slice.call(res.querySelectorAll('a'));
+    sel = 0; mark();
+  }
+  function mark() { items.forEach(function (a, i) { a.classList.toggle('sel', i === sel); }); if (items[sel]) items[sel].scrollIntoView({ block: 'nearest' }); }
+  document.getElementById('lupa').addEventListener('click', open);
+  q.addEventListener('input', render);
+  q.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); if (items.length) { sel = (sel + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; mark(); } }
+    else if (e.key === 'Enter') { e.preventDefault(); if (items[sel]) location.href = items[sel].href; }
+  });
+  dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === '/' && !dlg.open && !/input|textarea|select/i.test(document.activeElement.tagName)) { e.preventDefault(); open(); }
+  });
+})();
+</script>
+
+      
+      
+        
+        <a href="/">discos</a>
+      
+        
+        <a href="/tags/">generos</a>
+      
+        
+        <a href="/coleccion/">colección</a>
+      
+        
+        <a href="/escuchas/" class="on">escuchas</a>
+      
+        
+        <a href="/playlists/spotify/">playlists</a>
+      
+    </nav>
+  </header>
+  <main>
+    
+
+  
+  <header class="pagehead weekhead">
+    <h1>semana 49<small>2026</small></h1>
+    <p>30 nov – 6 dic 2026 · 212 escuchas · 19 discos</p>
+    
+    
+    
+    <p class="leyenda">
+      <span><i class="nuevo art">★</i> 12 artistas nuevos</span>
+      <span><i class="nuevo">✦</i> 4 discos nuevos de artistas conocidos</span>
+      <span><i class="nuevo nov">◆</i> 2 novedades (publicadas hace menos de 3 meses)</span>
+    </p>
+    
+  </header>
+  <nav class="pager weeknav">
+    
+    
+    <a href="/escuchas/2026-semana-50/">← semana 50</a>
+    <a href="/escuchas/">todas las semanas</a>
+    <a href="/escuchas/2026-semana-48/">semana 48 →</a>
+  </nav>
+  <section class="grid">
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-49/001-kettel---myam-james-2/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Myam James 2</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Myam James 2</b>
+          <span>Kettel</span>
+          <time>#1 · 18 escuchas · <span class="corazon" title="2 en Mix">♥ 2</span></time>
+          
+<em class="nuevo-txt">✦ disco nuevo</em>
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-49/002-grimes---halfaxa/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Halfaxa</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Halfaxa</b>
+          <span>Grimes</span>
+          <time>#2 · 16 escuchas</time>
+          
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-49/003-nnhmn---opera-of-lust-the-art-of-sorrow-pt-1/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Opera of Lust &amp; The Art of Sorrow, Pt. 1</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Opera of Lust &amp; The Art of Sorrow, Pt. 1</b>
+          <span>NNHMN</span>
+          <time>#3 · 14 escuchas · <span class="corazon" title="1 en Mix">♥ 1</span></time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-49/004-erasure---nightbird/">
+        <div class="sleeve">
+          
+            
+            <img src="/escuchas-portadas/1219426de61458f7_hu_ffffdd3b0a99c6ae.webp" width="360" height="360" loading="lazy" alt="Erasure - Nightbird">
+          
+        </div>
+        <div class="cap">
+          <b>Nightbird</b>
+          <span>Erasure</span>
+          <time>#4 · 11 escuchas</time>
+          
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-49/005-plug---variety-magic/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Variety Magic</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Variety Magic</b>
+          <span>Plug</span>
+          <time>#5 · 11 escuchas</time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-49/006-rendez-vous-elliot-berthault-francis-mallari-maxime-gendre-simon-dubou---superior-state/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Superior State</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Superior State</b>
+          <span>Rendez Vous • Elliot Berthault • Francis Mallari • Maxime Gendre • Simon Dubourg</span>
+          <time>#6 · 10 escuchas</time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-49/007-o-yuki-conjugate-philipp-otterbach---sleep-machines/">
+        <div class="sleeve">
+          
+            
+            <img src="/escuchas-portadas/217e3e362d36b5eb_hu_1dad59b4987c46ee.webp" width="360" height="360" loading="lazy" alt="O Yuki Conjugate &amp; Philipp Otterbach - Sleep Machines">
+          
+        </div>
+        <div class="cap">
+          <b>Sleep Machines</b>
+          <span>O Yuki Conjugate &amp; Philipp Otterbach</span>
+          <time>#7 · 10 escuchas</time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+<em class="nuevo-txt nov">◆ novedad</em>
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-49/008-neil-young---trans/">
+        <div class="sleeve">
+          
+            
+            <img src="/escuchas-portadas/27934e053e2ed46c_hu_8f7bd20f262d78e3.webp" width="360" height="360" loading="lazy" alt="Neil Young - Trans">
+          
+        </div>
+        <div class="cap">
+          <b>Trans</b>
+          <span>Neil Young</span>
+          <time>#8 · 9 escuchas</time>
+          
+<em class="nuevo-txt">✦ disco nuevo</em>
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-49/009-eliane-radigue---vice-versa-etc/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Vice Versa, Etc…</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Vice Versa, Etc…</b>
+          <span>Éliane Radigue</span>
+          <time>#9 · 8 escuchas</time>
+          
+<em class="nuevo-txt">✦ disco nuevo</em>
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-49/010-regal---red-dress/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Red Dress</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Red Dress</b>
+          <span>Regal</span>
+          <time>#10 · 8 escuchas</time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+<em class="nuevo-txt nov">◆ novedad</em>
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-49/011-claraguilar---figura/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Figura</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Figura</b>
+          <span>CLARAGUILAR</span>
+          <time>#11 · 7 escuchas</time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-49/012-nnhmn---circle-of-doom/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Circle of Doom</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Circle of Doom</b>
+          <span>NNHMN</span>
+          <time>#12 · 7 escuchas · <span class="corazon" title="1 en Mix">♥ 1</span></time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-49/013-undertheskin---n-e-g-a-t-i-v-e/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>N E G A T I V E</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>N E G A T I V E</b>
+          <span>Undertheskin</span>
+          <time>#13 · 7 escuchas</time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-49/014-cluster---cluster-ii/">
+        <div class="sleeve">
+          
+            
+            <img src="/escuchas-portadas/f1ffe3ce491e5596_hu_41871d70199e7660.webp" width="360" height="360" loading="lazy" alt="Cluster - Cluster II">
+          
+        </div>
+        <div class="cap">
+          <b>Cluster II</b>
+          <span>Cluster</span>
+          <time>#14 · 6 escuchas</time>
+          
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-49/015-sob-story---doghouse/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Doghouse</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Doghouse</b>
+          <span>Sob Story</span>
+          <time>#15 · 6 escuchas</time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-49/016-luigi-tozzi---tender-is-the-night/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>Tender Is The Night</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>Tender Is The Night</b>
+          <span>Luigi Tozzi</span>
+          <time>#16 · 4 escuchas</time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-49/017-boris-brejcha---die-maschinen-sind-gestrandet/">
+        <div class="sleeve">
+          
+            
+            <img src="/escuchas-portadas/1fdd2dc13c1b36e8_hu_38450b8fec318e3c.webp" width="360" height="360" loading="lazy" alt="Boris Brejcha - Die Maschinen sind Gestrandet">
+          
+        </div>
+        <div class="cap">
+          <b>Die Maschinen sind Gestrandet</b>
+          <span>Boris Brejcha</span>
+          <time>#17 · 3 escuchas</time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-49/018-eris-drew---devotion-ep/">
+        <div class="sleeve">
+          
+            
+            <img src="/escuchas-portadas/b9745749dd183623_hu_83316cf01189187c.webp" width="360" height="360" loading="lazy" alt="Eris Drew - Devotion EP">
+          
+        </div>
+        <div class="cap">
+          <b>Devotion EP</b>
+          <span>Eris Drew</span>
+          <time>#18 · 3 escuchas · <span class="corazon" title="2 en Mix">♥ 2</span></time>
+          
+<em class="nuevo-txt art">★ artista nuevo</em>
+
+
+
+        </div>
+      </a>
+    
+      
+      
+      <a class="card" href="/escuchas/2026-semana-49/019-i-hate-models---state-of-control-ep/">
+        <div class="sleeve">
+          
+            <div class="nocover"><span>State of Control EP</span></div>
+          
+        </div>
+        <div class="cap">
+          <b>State of Control EP</b>
+          <span>I Hate Models</span>
+          <time>#19 · 3 escuchas · <span class="corazon" title="2 en Mix">♥ 2</span></time>
+          
+<em class="nuevo-txt">✦ disco nuevo</em>
+
+
+        </div>
+      </a>
+    
+  </section>
+
+
+  </main>
+  <footer class="foot">
+    204 discos destacados ·
+    <a href="https://github.com/volteret4" rel="me noopener">Github</a>
+  </footer>
+</body>
+</html>
