@@ -1,5 +1,27 @@
 # vvmm
 
+Blog de descubrimientos sonoros: los discos que voy encontrando, con enlaces para escucharlos, y los más escuchados de cada semana.
+
+**[Instalación](#instalación)** · **[Uso](#uso)** · [Documentación](https://volteret4.github.io/docs/proyectos/vvmm/)
+
+## Instalación
+
+Necesitas [Hugo](https://gohugo.io/) en su edición extendida. Los temas son submódulos.
+
+```bash
+git clone --depth 1 --recurse-submodules --shallow-submodules https://github.com/volteret4/vvmm.git && cd vvmm
+```
+
+```bash
+hugo server
+```
+
+Se abre en <http://localhost:1313>.
+
+## Uso
+
+**Versión pública:** <https://volteret4.github.io/vvmm/>. Al subir a `main`, GitHub Actions publica la web. La sección de escuchas se genera con los scripts de abajo.
+
 ## escuchas
 
 Sección `/escuchas/`: una página por semana (ISO, lunes a domingo, hora de Madrid) con los discos más escuchados en Last.fm (paqueradejere), un post por disco ordenado por número de escuchas.
