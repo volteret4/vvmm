@@ -8,6 +8,7 @@ puesto: 1
 semana: "2026-W50"
 clave: "los punsetes|un rio de angustia desbocada"
 nuevo_album: true
+mix: 1
 ---
 [![lastfm](../links/svg/lastfm.png (lastfm))](https://www.last.fm/music/Los+Punsetes/Un+r%C3%ADo+de+angustia+desbocada)
 
@@ -18,6 +19,8 @@ nuevo_album: true
 **Puesto:** 1 de 10
 
 **Canciones distintas:** 12
+
+**En Mix:** ♥ 1 canción
 
 **Género:** Unknown
 
@@ -40,4 +43,4 @@ nuevo_album: true
 | Están las tumbas llenas | 1 |
 | Hielo derretido | 1 |
 | Todas las mentiras | 1 |
-| UNA PERSONA TRISTE | 1 |
+| UNA PERSONA TRISTE ♥ | 1 |

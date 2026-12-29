@@ -10,6 +10,7 @@ clave: "grand river|temporary"
 nuevo_artista: true
 nuevo_album: true
 novedad: true
+portada: "53701df7b1f2feb8.jpg"
 ---
 [![lastfm](../links/svg/lastfm.png (lastfm))](https://www.last.fm/music/Grand+River/Temporary)
 

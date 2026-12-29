@@ -8,6 +8,7 @@ puesto: 3
 semana: "2026-W51"
 clave: "yello|time lab"
 nuevo_album: true
+mix: 1
 ---
 [![lastfm](../links/svg/lastfm.png (lastfm))](https://www.last.fm/music/Yello/Time+Lab)
 
@@ -18,6 +19,8 @@ nuevo_album: true
 **Puesto:** 3 de 15
 
 **Canciones distintas:** 14
+
+**En Mix:** ♥ 1 canción
 
 **Género:** Electronic, Future Jazz
 
@@ -36,7 +39,7 @@ nuevo_album: true
 | Dancing Flame (feat. Malia) | 1 |
 | Midnight Traffic | 1 |
 | Saturday Morning | 1 |
-| Spin Back | 1 |
+| Spin Back ♥ | 1 |
 | Streets Of Berlin | 1 |
 | Unbelievable | 1 |
 | You And Me (feat. Heidi Happy) | 1 |

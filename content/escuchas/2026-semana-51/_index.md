@@ -9,7 +9,7 @@ rango: "14–20 dic 2026"
 scrobbles: 166
 nuevos_artistas: 0
 nuevos_albumes: 7
-mix: 6
+mix: 7
 novedades: 2
 completa: true
 ---
